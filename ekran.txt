@@ -1,0 +1,12 @@
+1. Aynı pencerede detay sayfası (menü yapına uyan)
+
+Zaten sekmelerle geçiş yapacağın için bir sekme daha eklersin (pageDetay). Tablo sekmesinde bir kareye tıklayınca bu sekmeye geçilir, içindeki label’lar ve lineedit’ler tıklanan kayda göre doldurulur. Sayfada bir Geri butonu olur.
+
+
+eserlerin ekranı
+eser-sergi listesi
+sanatçı-müşteri listesi
+grafik ekranı
+
+**TODO** Eser ekranına eserlerin yerleşimi oluşturulacak.
+**TODO** Eser detayı şablonu oluşturulacak.
