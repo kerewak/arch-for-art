@@ -18,7 +18,7 @@
     <item row="0" column="0">
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tab">
        <attribute name="title">
@@ -103,6 +103,20 @@
         <widget class="QPushButton" name="btnEserEkle">
          <property name="text">
           <string>Eser Ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnPaketYukle">
+         <property name="text">
+          <string>Paket Yükle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnPaketIndir">
+         <property name="text">
+          <string>Paket İndir</string>
          </property>
         </widget>
        </item>

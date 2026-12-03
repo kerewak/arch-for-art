@@ -4,9 +4,14 @@ from PyQt5.QtCore import QTimer, pyqtSignal, Qt
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QFormLayout,
     QLabel, QLineEdit, QPushButton, QMessageBox, QTableWidgetItem,
-    QFileDialog
+    QFileDialog, QGraphicsOpacityEffect,
 )
 from PyQt5.QtGui import QPixmap, QIcon
+from pathlib import Path
+from services import database
+
+UI_DIR = Path(__file__).resolve().parent.parent / "ui"
+
 
 
 def kare_yap(yol, kenar):
@@ -27,18 +32,66 @@ class Ekran(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        uic.loadUi("ui/ekran.ui", self)
+        uic.loadUi(UI_DIR / "ekran.ui", self)
 
         self.liste = self.listEser
         self.ekle  = EkleWidget(self)
+        self.eser_odak  = EserOdak(self)
         self.ekle.veri_gonderildi.connect(self.eser_ekle)
 
         self.liste.itemClicked.connect(self.eser_secildi)
         self.btnEserEkle.clicked.connect(self.ekle_penceresi_ac)
+        self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
+
+        self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
 
         self.eserler = [] # [(yol, ad), ...]
-
         self.eserler_list = []
+    
+
+
+
+    def eser_verisi_ekle(self):
+        belgeler = []
+        for veri in self.eserler:
+                belge = {
+                    "eser_ismi" : veri[0],
+                    "yil"       : veri[1],
+                    "tur"       : veri[2],
+                    "fiyat"     : veri[3],
+                    "durum"     : veri[4],
+                    "aciklama"  : veri[5]
+                }
+                belgeler.append(belge)
+
+        database.eserler.insert_many(belgeler)
+        
+
+
+
+
+    def cift_tiklandi(self):
+        #self.eser_odak.setWindowOpacity(0.7)
+        #self.eser_odak.setAttribute(Qt.WA_TranslucentBackground)     # arka plan saydam olur
+        #self.eser_odak.setStyleSheet("#label {background-color: rgba(0, 0, 0, 150);}")
+
+        self.saydam_yap(self.eser_odak, 0.7, (0, 0, 0, 150))
+        self.hizala(self.eser_odak)
+        self.eser_odak.show()
+
+
+    def saydam_yap(self, w, opacity, rgba) :
+        w.setWindowOpacity(opacity)
+        w.setAttribute(Qt.WA_TranslucentBackground)     # arka plan saydam olur
+        w.setStyleSheet(f"#label {{background-color: rgba{rgba};}}")
+    
+
+    def hizala(self, front):
+        parent_center = self.frameGeometry().center()
+        rect = front.frameGeometry()
+        rect.moveCenter(parent_center)
+        front.move(rect.topLeft())
+
 
 
     def tablo_ekle(self, yol, ad):
@@ -49,22 +102,24 @@ class Ekran(QMainWindow):
     def tablo_olustur(self, list):
         self.tablo1.setColumnCount(2)
         self.tablo1.setHorizontalHeaderLabels(["Yol", "Ad"])
+        # eser_ismi, yil, tur, durum, fiyat, aciklama verilerini eser listesine ekle
 
-        self.tablo1.setRowCount(len(self.eserler))
+        self.tablo1.setRowCount(len(list))
 
-        for satir, (yol, ad) in enumerate(self.eserler):
+        for satir, (yol, ad) in enumerate(list):
             for sutun, deger in enumerate((yol, ad)):
                 self.tablo1.setItem(satir, sutun, QTableWidgetItem(deger))
 
 
     def ekle_penceresi_ac(self):
+        self.saydam_yap(self.ekle, 0.7, (0, 0, 0, 150))
         self.ekle.show()
         self.ekle.raise_()
 
     
-    def eser_ekle(self, yol, ad):
-        self.eserler.append((yol, ad))
-        self.tablo_ekle(yol, ad)
+    def eser_ekle(self, yol, eser_ismi, yil, tur, fiyat, durum, aciklama):
+        self.eserler.append((eser_ismi, yil, tur, fiyat, durum, aciklama))
+        self.tablo_ekle(yol, eser_ismi)
         self.listeyi_olustur()
 
 
@@ -85,7 +140,7 @@ class Ekran(QMainWindow):
         # eser adı için ikonun altında 30px
         self.liste.setGridSize(QtCore.QSize(kenar+60, kenar+30))
 
-        for yol, ad in self.eserler:
+        for yol, ad in self.eserler_list:
             item = QtWidgets.QListWidgetItem(QtGui.QIcon(kare_yap(yol, ikon)), ad)
             item.setTextAlignment(QtCore.Qt.AlignHCenter)
             item.setData(QtCore.Qt.UserRole, yol)
@@ -107,11 +162,11 @@ class Ekran(QMainWindow):
 
 class EkleWidget(QWidget):
 
-    veri_gonderildi = pyqtSignal(str, str)
+    veri_gonderildi = pyqtSignal(str, str, str, str, str, int, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        uic.loadUi("ui/ekran-eser-olustur.ui", self)
+        uic.loadUi(UI_DIR / "ekran-eser-olustur.ui", self)
         self.setWindowFlag(Qt.Window)
         self.resim_yolu = ""
 
@@ -129,12 +184,27 @@ class EkleWidget(QWidget):
 
            
     def gonder(self):
-        text = self.txtEserIsmi.text()
-        if text and self.resim_yolu:
-            self.veri_gonderildi.emit(self.resim_yolu, text)
-            self.txtEserIsmi.clear()
+        eser_ismi = self.txtEserIsmi.text()
+        yil = self.txtYil.text()
+        tur = self.txtTur.text()
+        fiyat = self.txtFiyat.text()
+        durum = self.cmbDurum.currentText()
+        aciklama = self.txtAciklama.text()
+
+        if eser_ismi and self.resim_yolu:
+            self.veri_gonderildi.emit(self.resim_yolu, eser_ismi, yil, tur, durum, fiyat, aciklama)
             self.resim_yolu = ""
             self.close()
+
+
+
+class EserOdak(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        uic.loadUi(UI_DIR / "eser_odak.ui", self)
+        self.setWindowFlag(Qt.Window)
+
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
