@@ -6,6 +6,10 @@ client = MongoClient(URI, ServerSelectionTimeoutMS = 4000)
 db = client["arch_db"]
 eserler = db["eserler"]
 
+
+class Database:
+    pass
+
 def check_connection():
     client.admin.command("ping")
     #eserler.create_index("", unique=True)
