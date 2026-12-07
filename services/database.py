@@ -8,27 +8,53 @@ class Database:
         self.client = MongoClient(URI, ServerSelectionTimeoutMS = 4000)
         self.check_connection()
         self.db = self.client["arch_db"]
-        self.collection_olustur()
         self.eserler = self.db["eserler"]
         self.sergiler = self.db["sergiler"]
         self.sanatcilar = self.db["sanatcilar"]
         self.musteriler = self.db["musteriler"]
         self.hesaplar = self.db["hesaplar"]
+        self.collection_olustur()
 
 
     def collection_olustur(self):
         for name in ('eserler', 'sergiler', 'sanatcilar', 'musteriler', 'hesaplar'):
             if name not in self.db.list_collection_names():
                 self.db.create_collection(name)
+
+        if self.sergiler.count_documents({}) == 0:
+                self.sergiler.insert_many([
+                    {"_id":1, "sergi_ismi":"Sergi_1", "renk":(0, 0, 0)},
+                    {"_id":2, "sergi_ismi":"Sergi_2", "renk":(0, 0, 0)},
+                    {"_id":3, "sergi_ismi":"Sergi_3", "renk":(0, 0, 0)},
+                    {"_id":4, "sergi_ismi":"Sergi_4", "renk":(0, 0, 0)},
+                    {"_id":5, "sergi_ismi":"Sergi_5", "renk":(0, 0, 0)},
+                ])
+               
+
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
 
 
-    def sergileri_getir(self):
+    def sergi_guncelle(self, sergi):
         pass
 
-    def sergi_ekle(self, sergi):
-        self.sergiler.insert_one(sergi)
+
+    def sergileri_getir(self):
+        return self.sergiler.find()
+
+    def sergi_ara(self, sorgu):
+        return self.sergiler.find_one(
+            {"$or": [{"_id":sorgu}, {"sergi_ismi":sorgu}]}
+        )
+
+  
+
+    def eser_ara(self, sorgu):
+        if sorgu:
+            return list(self.db.eserler.find(
+                {"eser_ismi": {"$regex": sorgu}}
+            ))
+        return list(self.eserleri_getir())
 
 
     def eser_bul(self,eser_id):
@@ -37,7 +63,7 @@ class Database:
 
 
     def eserleri_getir(self):
-        return self.db.eserler.find()
+        return list(self.db.eserler.find())
 
 
     def eser_ekle(self, eser):

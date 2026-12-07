@@ -44,7 +44,7 @@
             <number>65</number>
            </property>
            <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_2">
+            <layout class="QHBoxLayout" name="layoutArama">
              <property name="spacing">
               <number>0</number>
              </property>
@@ -62,7 +62,7 @@
               </spacer>
              </item>
              <item>
-              <widget class="QLineEdit" name="lineEdit_2">
+              <widget class="QLineEdit" name="txtAra">
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                  <horstretch>0</horstretch>
@@ -94,7 +94,7 @@ margin: 0px;
               </widget>
              </item>
              <item>
-              <widget class="QComboBox" name="comboBox">
+              <widget class="QComboBox" name="cmbFiltre">
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                  <horstretch>0</horstretch>
@@ -221,6 +221,13 @@ margin: 0px;
         <widget class="QPushButton" name="btnEserEkle">
          <property name="text">
           <string>Eser Ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnSergiEkle">
+         <property name="text">
+          <string>Sergi Ekle</string>
          </property>
         </widget>
        </item>

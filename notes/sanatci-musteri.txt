@@ -1,0 +1,6 @@
+Sanatçı ekleme penceresi
+
+Müşteri ekleme penceresi
+
+Sergi ekleme penceresi
+

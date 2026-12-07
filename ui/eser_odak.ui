@@ -80,7 +80,7 @@
    </property>
    <layout class="QVBoxLayout" name="sergLayout">
     <item>
-     <widget class="QComboBox" name="cmbSergi"/>
+     <widget class="QComboBox" name="cmbSergiler"/>
     </item>
     <item>
      <widget class="QPushButton" name="btnSergi">

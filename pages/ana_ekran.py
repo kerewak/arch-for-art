@@ -4,7 +4,7 @@ from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog
 )
-from PyQt5.QtGui import QPixmap, QIcon
+from PyQt5.QtGui import QPixmap, QColor
 from pathlib import Path
 
 from pymongo.errors import PyMongoError
@@ -39,31 +39,55 @@ class Ekran(QMainWindow):
 
         self.liste = self.listEser
         self.db    = Database()
-        self.ekle  = EkleWidget(self)
+        self.ekle  = EkleWidget()
+        self.sergi = SergiOlustur()
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
+        self.sergi.veri_gonderildi.connect(self.sergi_olustur)
 
         self.liste.itemClicked.connect(self.eser_secildi)
-        self.btnEserEkle.clicked.connect(self.ekle_penceresi_ac)
+        self.btnEserEkle.clicked.connect(lambda: self.pencere_ac(self.ekle))
+        self.btnSergiEkle.clicked.connect(lambda: self.pencere_ac(self.sergi))
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
+        self.txtAra.textChanged.connect(self.arama_yapildi)
 
         #self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
         #self.btnPaketIndir.clicked.connect(self.eser_verisi_indir)
 
-
-        self.listeyi_olustur()
+        self.eserler1 = self.db.eserleri_getir()
+        self.listeyi_olustur(self.db.eserleri_getir())
         self.eserleri_yukle()
+        self.sergileri_yukle(self.sergi)
+        self.sergileri_yukle(self.ekle)
      
 
+    def sergileri_yukle(self, w):
+        sergiler = list(self.db.sergileri_getir())
+
+        for sergi in sergiler:
+            w.cmbSergiler.addItem(sergi["sergi_ismi"], sergi["_id"])
 
 
-    def sergi_olustur(self, sergi_ismi, renk, eserler):
-        sergi = {
-            "sergi_ismi": sergi_ismi,
-            "renk"      : renk,
-            "eserler"   : eserler
+    def sergi_olustur(self, id, sergi_ad, renk):
+        degerler = {
+            "$set": {
+                "sergi_ismi" : sergi_ad,
+                "renk"       : renk,
+            }
         }
+        self.db.sergiler.update_one({"_id":id}, degerler)
+        self.sergileri_yukle(self.sergi)
+        self.sergileri_yukle(self.ekle)
+        
 
-        self.db.sergi_ekle(sergi)
+    def arama_yapildi(self):
+        sorgu = self.txtAra.text()
+        self.eserler1 = self.db.eser_ara(sorgu)
+        self.listeyi_olustur(self.eserler1)
+
+
+
+
+
 
 
 
@@ -75,7 +99,8 @@ class Ekran(QMainWindow):
             "tur"      : tur,
             "durum"    : durum,
             "fiyat"    : fiyat,
-            "aciklama" : aciklama
+            "aciklama" : aciklama,
+            "sergi"    : None
         }
         self.db.eser_ekle(eser)
         self.listeye_ekle(eser)
@@ -88,10 +113,12 @@ class Ekran(QMainWindow):
         #self.eser_odak.setStyleSheet("#label {background-color: rgba(0, 0, 0, 150);}")
         data = item.data(Qt.UserRole)
         eser = self.db.eser_bul(data)
-        self.eser_odak  = EserOdak(eser["yol"])
+        self.eser_odak = EserOdak(eser["yol"])
 
         self.saydam_yap(self.eser_odak, 0.7, (0, 0, 0, 150))
         self.hizala(self.eser_odak)
+        self.sergileri_yukle(self.eser_odak)
+
         self.eser_odak.show()
 
 
@@ -112,13 +139,13 @@ class Ekran(QMainWindow):
     def eserleri_yukle(self):
         try:
             eserler = list(self.db.eserleri_getir())
-            self.tablo.setColumnCount(6)
+            self.tablo.setColumnCount(7)
             self.tablo.setHorizontalHeaderLabels(
-                ["Eser İsmi", "Yıl", "Tür", "Durum", "Fiyat", "Açıklama"]
+                ["Eser İsmi", "Sergi" "Yıl", "Tür", "Durum", "Fiyat", "Açıklama"]
             )
             self.tablo.setRowCount(len(eserler))
             for satir, eser in enumerate(eserler):
-                degerler = [eser["eser_ismi"], eser["yil"], eser["tur"], eser["durum"], eser["fiyat"], eser["aciklama"]]
+                degerler = [eser["eser_ismi"], eser["sergi"], eser["yil"], eser["tur"], eser["durum"], eser["fiyat"], eser["aciklama"]]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))
@@ -129,11 +156,11 @@ class Ekran(QMainWindow):
             QMessageBox.warning(self, "Hata", str(hata))
 
 
-    def ekle_penceresi_ac(self):
-        self.saydam_yap(self.ekle, 0.7, (0, 0, 0, 150))
-        self.hizala(self.ekle)
-        self.ekle.show()
-        self.ekle.raise_()
+    def pencere_ac(self, w):
+        self.saydam_yap(w, 0.7, (0, 0, 0, 150))
+        self.hizala(w)
+        w.show()
+        w.raise_()
 
 
 
@@ -145,7 +172,7 @@ class Ekran(QMainWindow):
 
 
 
-    def listeyi_olustur(self):
+    def listeyi_olustur(self, eserler):
         self.kenar = self.hucre_kenari()
         print("Sütun: ", self.SUTUN, " kenar: ", self.kenar)
         self.ikon = self.kenar - self.BOSLUK * 2
@@ -155,7 +182,7 @@ class Ekran(QMainWindow):
         # eser adı için ikonun altında 30px
         self.liste.setGridSize(QtCore.QSize(self.kenar+60, self.kenar+40))
         
-        eserler = list(self.db.eserleri_getir())
+        #eserler = list(self.db.eserleri_getir())
 
         for eser in eserler:
             self.listeye_ekle(eser)
@@ -163,20 +190,26 @@ class Ekran(QMainWindow):
  
 
     def listeye_ekle(self, eser):
-        yol       = eser["yol"]
-        eser_ismi = eser["eser_ismi"]
+        yol        = eser["yol"]
+        eser_ismi  = eser["eser_ismi"]
+        sergi_ismi = eser["sergi"]
 
         item = QtWidgets.QListWidgetItem(QtGui.QIcon(kare_yap(yol, self.ikon)), eser_ismi)
         item.setTextAlignment(QtCore.Qt.AlignHCenter)
-        item.setData(QtCore.Qt.UserRole, yol)
         item.setToolTip(eser_ismi)
+
+        if sergi_ismi != None:
+            sergi = self.db.sergi_ara(sergi_ismi)
+            renk  = sergi["renk"]
+            item.setForeground(QColor(renk))
+
         item.setData(Qt.UserRole, eser["_id"])
         self.liste.addItem(item)
 
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.listeyi_olustur()
+        self.listeyi_olustur(self.eserler1)
 
         
 
@@ -190,7 +223,7 @@ class Ekran(QMainWindow):
 
 class EkleWidget(QWidget):
 
-    veri_gonderildi = pyqtSignal(str, str, str, str, str, int, str)
+    veri_gonderildi = pyqtSignal(str, str, str, str, str, str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -213,6 +246,7 @@ class EkleWidget(QWidget):
            
     def gonder(self):
         eser_ismi = self.txtEserIsmi.text()
+        sergi = self.cmbSergiler.currentData()
         yil = self.txtYil.text()
         tur = self.txtTur.text()
         fiyat = self.txtFiyat.text()
@@ -220,7 +254,7 @@ class EkleWidget(QWidget):
         aciklama = self.txtAciklama.text()
 
         if eser_ismi and self.resim_yolu:
-            self.veri_gonderildi.emit(self.resim_yolu, eser_ismi, yil, tur, durum, fiyat, aciklama)
+            self.veri_gonderildi.emit(self.resim_yolu, eser_ismi, sergi, yil, tur, durum, fiyat, aciklama)
             self.resim_yolu = ""
             self.close()
 
@@ -248,6 +282,32 @@ class EserOdak(QWidget):
                 Qt.SmoothTransformation
             )
         )
+
+
+
+class SergiOlustur(QWidget):
+
+    veri_gonderildi = pyqtSignal(int, str, tuple)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        uic.loadUi(UI_DIR / "sergi-olustur.ui", self)
+        self.btnKaydet.clicked.connect(self.kaydet)
+        self.renkler = {self.btnR1:(0,0,0), self.btnR2:(0,0,0), self.btnR3:(0,0,0), self.btnR4:(0,0,0), self.btnR5:(0,0,0)}
+
+    def kaydet(self):
+        self.id = self.cmbSergiler.currentData()
+        self.sergi_ad = self.txtSergiAd.text()
+        for renk in self.renkler: 
+            if renk.isChecked():
+                self.renk = self.renkler[renk]
+                break
+
+        self.veri_gonderildi.emit(self.id, self.sergi_ad, self.renk)
+
+    def bosalt(self):
+        # Onay iste, onaylarsa sergisi o olan eserler o sergiden çıkarılacak ve sergide hiç eser kalmayacak.
+        pass
 
 
 
