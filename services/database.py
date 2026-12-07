@@ -24,6 +24,18 @@ class Database:
                 # eserleri ve sergileri ekleyebilirim.
 
 
+    def sergileri_getir(self):
+        pass
+
+    def sergi_ekle(self, sergi):
+        self.sergiler.insert_one(sergi)
+
+
+    def eser_bul(self,eser_id):
+        return self.db.eserler.find_one({"_id":eser_id})
+
+
+
     def eserleri_getir(self):
         return self.db.eserler.find()
 

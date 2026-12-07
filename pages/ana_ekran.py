@@ -40,7 +40,6 @@ class Ekran(QMainWindow):
         self.liste = self.listEser
         self.db    = Database()
         self.ekle  = EkleWidget(self)
-        self.eser_odak  = EserOdak(self)
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
 
         self.liste.itemClicked.connect(self.eser_secildi)
@@ -54,7 +53,20 @@ class Ekran(QMainWindow):
         self.listeyi_olustur()
         self.eserleri_yukle()
      
-    
+
+
+
+    def sergi_olustur(self, sergi_ismi, renk, eserler):
+        sergi = {
+            "sergi_ismi": sergi_ismi,
+            "renk"      : renk,
+            "eserler"   : eserler
+        }
+
+        self.db.sergi_ekle(sergi)
+
+
+
     def eser_kaydet(self, yol, eser_ismi, yil, tur, durum, fiyat, aciklama):
         eser = {
             "yol"      : yol,
@@ -70,14 +82,18 @@ class Ekran(QMainWindow):
         self.eserleri_yukle()
 
 
-    def cift_tiklandi(self):
+    def cift_tiklandi(self, item):
         #self.eser_odak.setWindowOpacity(0.7)
         #self.eser_odak.setAttribute(Qt.WA_TranslucentBackground)     # arka plan saydam olur
         #self.eser_odak.setStyleSheet("#label {background-color: rgba(0, 0, 0, 150);}")
+        data = item.data(Qt.UserRole)
+        eser = self.db.eser_bul(data)
+        self.eser_odak  = EserOdak(eser["yol"])
 
         self.saydam_yap(self.eser_odak, 0.7, (0, 0, 0, 150))
         self.hizala(self.eser_odak)
         self.eser_odak.show()
+
 
 
     def saydam_yap(self, w, opacity, rgba) :
@@ -154,6 +170,7 @@ class Ekran(QMainWindow):
         item.setTextAlignment(QtCore.Qt.AlignHCenter)
         item.setData(QtCore.Qt.UserRole, yol)
         item.setToolTip(eser_ismi)
+        item.setData(Qt.UserRole, eser["_id"])
         self.liste.addItem(item)
 
 
@@ -210,10 +227,27 @@ class EkleWidget(QWidget):
 
 
 class EserOdak(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, resim, parent=None):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "eser_odak.ui", self)
         self.setWindowFlag(Qt.Window)
+        print(resim)
+
+        self.pixmap = QPixmap(str(resim))
+        if self.pixmap.isNull():
+            return
+
+        self.lblResim.setAlignment(Qt.AlignCenter)
+        self.guncelle_resim()
+
+    def guncelle_resim(self):
+        self.lblResim.setPixmap(
+            self.pixmap.scaled(
+                self.lblResim.size(),
+                Qt.KeepAspectRatio,
+                Qt.SmoothTransformation
+            )
+        )
 
 
 
