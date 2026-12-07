@@ -2,14 +2,35 @@ from pymongo import MongoClient
 
 URI = "mongodb+srv://keremakdeniz78_db_user:2HceRvfRcr9YUc5B@cluster0.vzuvesr.mongodb.net/"
 
-client = MongoClient(URI, ServerSelectionTimeoutMS = 4000)
-db = client["arch_db"]
-eserler = db["eserler"]
-
 
 class Database:
-    pass
+    def __init__(self):
+        self.client = MongoClient(URI, ServerSelectionTimeoutMS = 4000)
+        self.check_connection()
+        self.db = self.client["arch_db"]
+        self.collection_olustur()
+        self.eserler = self.db["eserler"]
+        self.sergiler = self.db["sergiler"]
+        self.sanatcilar = self.db["sanatcilar"]
+        self.musteriler = self.db["musteriler"]
+        self.hesaplar = self.db["hesaplar"]
 
-def check_connection():
-    client.admin.command("ping")
-    #eserler.create_index("", unique=True)
+
+    def collection_olustur(self):
+        for name in ('eserler', 'sergiler', 'sanatcilar', 'musteriler', 'hesaplar'):
+            if name not in self.db.list_collection_names():
+                self.db.create_collection(name)
+                # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
+                # eserleri ve sergileri ekleyebilirim.
+
+
+    def eserleri_getir(self):
+        return self.db.eserler.find()
+
+
+    def eser_ekle(self, eser):
+        self.db.eserler.insert_one(eser)
+
+
+    def check_connection(self):
+        self.client.admin.command("ping")

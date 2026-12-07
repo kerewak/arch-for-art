@@ -1,16 +1,17 @@
 import sys
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
-from PyQt5.QtCore import QTimer, pyqtSignal, Qt
+from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QFormLayout,
-    QLabel, QLineEdit, QPushButton, QMessageBox, QTableWidgetItem,
-    QFileDialog, QGraphicsOpacityEffect,
+    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog
 )
 from PyQt5.QtGui import QPixmap, QIcon
 from pathlib import Path
-from services import database
 
-from dataclasses import dataclass
+from pymongo.errors import PyMongoError
+
+from services.database import Database
+
+
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
 
@@ -37,57 +38,36 @@ class Ekran(QMainWindow):
         uic.loadUi(UI_DIR / "ekran.ui", self)
 
         self.liste = self.listEser
+        self.db    = Database()
         self.ekle  = EkleWidget(self)
         self.eser_odak  = EserOdak(self)
-        self.ekle.veri_gonderildi.connect(self.eser_ekle)
+        self.ekle.veri_gonderildi.connect(self.eser_kaydet)
 
         self.liste.itemClicked.connect(self.eser_secildi)
         self.btnEserEkle.clicked.connect(self.ekle_penceresi_ac)
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
 
-        self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
-        self.btnPaketIndir.clicked.connect(self.eser_verisi_indir)
-
-        self.eserler = [] # [(yol, ad), ...]
-        self.eserler_list = []
-    
-
-    def baslat(self):
-        pass
+        #self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
+        #self.btnPaketIndir.clicked.connect(self.eser_verisi_indir)
 
 
-    def eser_verisi_indir(self):
-        self.eserler = []
-        self.eserler_list = []
-        for veri in database.eserler.find():
-            print(veri)
-
-            self.eserler_list.append((veri["yol"], veri["eser_ismi"]))
-            self.eserler.append(list(veri.values())[1:])
-
-    
-        self.tablo_olustur(self.eserler)
         self.listeyi_olustur()
-
-
-    def eser_verisi_ekle(self):
-        belgeler = []
-        for veri in self.eserler:
-                belge = {
-                    "yol"       : veri[0],
-                    "eser_ismi" : veri[1],
-                    "yil"       : veri[2],
-                    "tur"       : veri[3],
-                    "fiyat"     : veri[4],
-                    "durum"     : veri[5],
-                    "aciklama"  : veri[6]
-                }
-                belgeler.append(belge)
-
-        database.eserler.insert_many(belgeler)
-        
-
-
+        self.eserleri_yukle()
+     
+    
+    def eser_kaydet(self, yol, eser_ismi, yil, tur, durum, fiyat, aciklama):
+        eser = {
+            "yol"      : yol,
+            "eser_ismi": eser_ismi,
+            "yil"      : yil,
+            "tur"      : tur,
+            "durum"    : durum,
+            "fiyat"    : fiyat,
+            "aciklama" : aciklama
+        }
+        self.db.eser_ekle(eser)
+        self.listeye_ekle(eser)
+        self.eserleri_yukle()
 
 
     def cift_tiklandi(self):
@@ -103,7 +83,7 @@ class Ekran(QMainWindow):
     def saydam_yap(self, w, opacity, rgba) :
         w.setWindowOpacity(opacity)
         w.setAttribute(Qt.WA_TranslucentBackground)     # arka plan saydam olur
-        w.setStyleSheet(f"#label {{background-color: rgba{rgba};}}")
+        w.setStyleSheet(f"#label{{background-color: rgba{rgba};}}")
     
 
     def hizala(self, front):
@@ -113,22 +93,24 @@ class Ekran(QMainWindow):
         front.move(rect.topLeft())
 
 
+    def eserleri_yukle(self):
+        try:
+            eserler = list(self.db.eserleri_getir())
+            self.tablo.setColumnCount(6)
+            self.tablo.setHorizontalHeaderLabels(
+                ["Eser İsmi", "Yıl", "Tür", "Durum", "Fiyat", "Açıklama"]
+            )
+            self.tablo.setRowCount(len(eserler))
+            for satir, eser in enumerate(eserler):
+                degerler = [eser["eser_ismi"], eser["yil"], eser["tur"], eser["durum"], eser["fiyat"], eser["aciklama"]]
 
-    def tablo_ekle(self, yol, ad):
-        self.eserler_list.append([yol, ad])
-        self.tablo_olustur(self.eserler)
+                for sutun, deger in enumerate(degerler):
+                    self.tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
-
-    def tablo_olustur(self, list):
-        self.tablo.setColumnCount(7)
-        self.tablo.setHorizontalHeaderLabels(["Yol", "Eser İsmi", "Yıl", "Tür", "Durum", "Fiyat", "Açıklama"])
-        # eser_ismi, yil, tur, durum, fiyat, aciklama verilerini eser listesine ekle
-
-        self.tablo.setRowCount(len(list))
-
-        for satir, (yol, ad, yil, tur, durum, fiyat, aciklama) in enumerate(list):
-            for sutun, deger in enumerate((yol, ad, yil, tur, durum, fiyat, aciklama)):
-                self.tablo.setItem(satir, sutun, QTableWidgetItem(deger))
+                self.tablo.item(satir, 0).setData(Qt.UserRole, eser["_id"])
+            self.tablo.resizeColumnsToContents()            
+        except PyMongoError as hata:
+            QMessageBox.warning(self, "Hata", str(hata))
 
 
     def ekle_penceresi_ac(self):
@@ -137,11 +119,6 @@ class Ekran(QMainWindow):
         self.ekle.show()
         self.ekle.raise_()
 
-    
-    def eser_ekle(self, yol, eser_ismi, yil, tur, fiyat, durum, aciklama):
-        self.eserler.append([yol, eser_ismi, yil, tur, fiyat, durum, aciklama])
-        self.tablo_ekle(yol, eser_ismi)
-        self.listeyi_olustur()
 
 
     def hucre_kenari(self):
@@ -151,27 +128,40 @@ class Ekran(QMainWindow):
         return max(120, min(genislik // self.SUTUN, 170))
 
 
+
     def listeyi_olustur(self):
-        kenar = self.hucre_kenari()
-        print("Sütun: ", self.SUTUN, " kenar: ", kenar)
-        ikon = kenar - self.BOSLUK * 2
+        self.kenar = self.hucre_kenari()
+        print("Sütun: ", self.SUTUN, " kenar: ", self.kenar)
+        self.ikon = self.kenar - self.BOSLUK * 2
 
         self.liste.clear()
-        self.liste.setIconSize(QtCore.QSize(ikon, ikon))
+        self.liste.setIconSize(QtCore.QSize(self.ikon, self.ikon))
         # eser adı için ikonun altında 30px
-        self.liste.setGridSize(QtCore.QSize(kenar+60, kenar+40))
+        self.liste.setGridSize(QtCore.QSize(self.kenar+60, self.kenar+40))
+        
+        eserler = list(self.db.eserleri_getir())
 
-        for yol, ad in self.eserler_list:
-            item = QtWidgets.QListWidgetItem(QtGui.QIcon(kare_yap(yol, ikon)), ad)
-            item.setTextAlignment(QtCore.Qt.AlignHCenter)
-            item.setData(QtCore.Qt.UserRole, yol)
-            item.setToolTip(ad)
-            self.liste.addItem(item)
+        for eser in eserler:
+            self.listeye_ekle(eser)
+
+ 
+
+    def listeye_ekle(self, eser):
+        yol       = eser["yol"]
+        eser_ismi = eser["eser_ismi"]
+
+        item = QtWidgets.QListWidgetItem(QtGui.QIcon(kare_yap(yol, self.ikon)), eser_ismi)
+        item.setTextAlignment(QtCore.Qt.AlignHCenter)
+        item.setData(QtCore.Qt.UserRole, yol)
+        item.setToolTip(eser_ismi)
+        self.liste.addItem(item)
+
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if self.eserler:
-            self.listeyi_olustur()
+        self.listeyi_olustur()
+
+        
 
     def eser_secildi(self, item):
         pass
