@@ -60,6 +60,15 @@ class Ekran(QMainWindow):
         self.sergileri_yukle(self.ekle)
      
 
+    def musteri_olustur(self, isim, iletisim):
+        musteri = {
+            "musteri_ismi"     : isim,
+            "musteri_iletisim" : iletisim,
+        }
+        self.db.musteri_ekle(musteri)
+
+
+
     def sergileri_yukle(self, w):
         sergiler = list(self.db.sergileri_getir())
 
@@ -118,9 +127,16 @@ class Ekran(QMainWindow):
         self.saydam_yap(self.eser_odak, 0.7, (0, 0, 0, 150))
         self.hizala(self.eser_odak)
         self.sergileri_yukle(self.eser_odak)
+        self.eser_odak.cmbSergiler.setCurrentText(eser["sergi"])
+        self.eser_odak.btnSergi.clicked.connect(lambda: self.sergi_ata(data))
 
         self.eser_odak.show()
 
+    def sergi_ata(self, data):
+        id = self.eser_odak.cmbSergiler.currentData()
+        self.db.esere_sergi_ata(data, id)
+        self.listeyi_olustur(self.db.eserleri_getir())
+        self.eserleri_yukle()
 
 
     def saydam_yap(self, w, opacity, rgba) :
@@ -141,11 +157,12 @@ class Ekran(QMainWindow):
             eserler = list(self.db.eserleri_getir())
             self.tablo.setColumnCount(7)
             self.tablo.setHorizontalHeaderLabels(
-                ["Eser İsmi", "Sergi" "Yıl", "Tür", "Durum", "Fiyat", "Açıklama"]
+                ["Eser İsmi", "Sergi", "Yıl", "Tür", "Durum", "Fiyat", "Açıklama"]
             )
             self.tablo.setRowCount(len(eserler))
             for satir, eser in enumerate(eserler):
-                degerler = [eser["eser_ismi"], eser["sergi"], eser["yil"], eser["tur"], eser["durum"], eser["fiyat"], eser["aciklama"]]
+                sergi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"]
+                degerler = [eser["eser_ismi"], sergi, eser["yil"], eser["tur"], eser["durum"], eser["fiyat"], eser["aciklama"]]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))
@@ -201,7 +218,7 @@ class Ekran(QMainWindow):
         if sergi_ismi != None:
             sergi = self.db.sergi_ara(sergi_ismi)
             renk  = sergi["renk"]
-            item.setForeground(QColor(renk))
+            item.setForeground(QColor(*renk))
 
         item.setData(Qt.UserRole, eser["_id"])
         self.liste.addItem(item)
@@ -223,7 +240,7 @@ class Ekran(QMainWindow):
 
 class EkleWidget(QWidget):
 
-    veri_gonderildi = pyqtSignal(str, str, str, str, str, str, str)
+    veri_gonderildi = pyqtSignal(str, str, int, str, str, str, str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)

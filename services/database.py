@@ -35,8 +35,18 @@ class Database:
                 # eserleri ve sergileri ekleyebilirim.
 
 
+    def musteri_ekle(self, musteri):
+        self.db.musteriler.insert_one(musteri)
+
+
+
+
     def sergi_guncelle(self, sergi):
         pass
+
+    def esere_sergi_ata(self, eser_id, sergi_id):
+        sergi = self.sergi_ara(sergi_id)
+        self.eserler.update_one({"_id": eser_id}, {"$set":{"sergi": sergi["sergi_ismi"]}})
 
 
     def sergileri_getir(self):

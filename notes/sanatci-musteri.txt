@@ -1,6 +1,24 @@
+Sergi ekleme penceresi: bitti
+Müşteri ekleme penceresi:
+
+
+
+
+satilan eserlerin listesi yapılacak.
+
+müşteri listesi altında da satılan eserlerin listesi olsun.
+
+
 Sanatçı ekleme penceresi
 
-Müşteri ekleme penceresi
 
-Sergi ekleme penceresi
+
+
+
+
+
+
+
+
+
 
