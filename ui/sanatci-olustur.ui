@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>533</width>
+    <height>387</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <layout class="QFormLayout" name="formLayout">
+     <property name="formAlignment">
+      <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+     </property>
+     <item row="1" column="0">
+      <widget class="QLabel" name="lblSanatciAdi">
+       <property name="text">
+        <string>Sanatçı adı: </string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLineEdit" name="txtSanatciAdi"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="lblTelefon">
+       <property name="text">
+        <string>Telefon: </string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLineEdit" name="txtTelefon"/>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="lblEmail">
+       <property name="text">
+        <string>Email: </string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QLineEdit" name="txtEmail"/>
+     </item>
+     <item row="0" column="0" colspan="2">
+      <widget class="QComboBox" name="cmbSanatcilar"/>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="lblKomisyonOrani">
+       <property name="text">
+        <string>Komisyon Oranı:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QLineEdit" name="txtKomisyonOrani"/>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QPushButton" name="btnKaydet">
+     <property name="text">
+      <string>Kaydet</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

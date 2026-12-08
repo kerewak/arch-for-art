@@ -35,12 +35,30 @@ class Database:
                 # eserleri ve sergileri ekleyebilirim.
 
 
+    def sanatci_ekle(self, sanatci):
+        self.sanatcilar.insert_one(sanatci)
+
+    def sanatci_guncelle(self, id, degerler):
+        self.sanatcilar.update_one({"_id":id}, {"$set":degerler})
+
+    def sanatcilari_getir(self):
+        return self.sanatcilar.find()
+
+    def sanatci_ara(self, id):
+        return self.sanatcilar.find_one(
+            {"_id":id}
+        )
+
     def musteri_ekle(self, musteri):
         self.musteriler.insert_one(musteri)
 
+    def musteri_guncelle (self, id, degerler):
+        self.musteriler.update_one({"_id":id}, {"$set":degerler})
+        
 
     def musterileri_getir(self):
         return self.musteriler.find()
+
 
     def musteri_ara(self, id):
         return self.musteriler.find_one(
@@ -57,6 +75,9 @@ class Database:
 
     def sergileri_getir(self):
         return self.sergiler.find()
+
+    def olan_sergileri_getir(self):
+        return self.sergiler.find({"renk" :{"$ne": [0,0,0]}})
 
     def sergi_ara(self, sorgu):
         return self.sergiler.find_one(

@@ -42,14 +42,26 @@ class Ekran(QMainWindow):
         self.ekle  = EkleWidget()
         self.sergi = SergiOlustur()
         self.musteri = MusteriOlustur()
+        self.sanatci = SanatciOlustur()
+
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
         self.sergi.veri_gonderildi.connect(self.sergi_olustur)
         self.musteri.veri_gonderildi.connect(self.musteri_olustur)
+        self.sanatci.veri_gonderildi.connect(self.sanatci_olustur)
+
+        # Listeleme butonları:
+        self.secili_liste = None # en son hangisi seçilmişse bir veri değişikliğinde onu tekrar çağırayım ki hazır olarak güncellenmiş hali gözüksün.
+        self.btnEserler.clicked.connect(lambda: self.display(0))
+        self.btnSanatcilar.clicked.connect(lambda: self.display(1))
+        self.btnMusteriler.clicked.connect(lambda: self.display(2))
+        self.btnSergiler.clicked.connect(lambda: self.display(3))
+
 
         self.liste.itemClicked.connect(self.eser_secildi)
         self.btnEserEkle.clicked.connect(lambda: self.pencere_ac(self.ekle))
         self.btnSergiEkle.clicked.connect(lambda: self.pencere_ac(self.sergi))
         self.btnMusteriEkle.clicked.connect(lambda: self.pencere_ac(self.musteri))
+        self.btnSanatciEkle.clicked.connect(lambda: self.pencere_ac(self.sanatci))
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
         self.txtAra.textChanged.connect(self.arama_yapildi)
 
@@ -58,10 +70,51 @@ class Ekran(QMainWindow):
 
         self.eserler1 = self.db.eserleri_getir()
         self.listeyi_olustur(self.db.eserleri_getir())
+
         self.eserleri_yukle()
+        self.sanatcilari_listeye_yukle()
+        self.musterileri_listeye_yukle()
+        self.sergileri_listeye_yukle()
+
+        self.display(0)
         self.sergileri_yukle(self.sergi)
         self.sergileri_yukle(self.ekle)
-     
+        self.musterileri_yukle(self.musteri)
+    
+
+    #liste display
+    def display(self, i):
+        self.stack.setCurrentIndex(i)
+    
+
+    def sanatci_olustur(self, id, isim, telefon, email, komisyon_orani):
+        degerler = {
+            "sanatci_ismi": isim,
+            "sanatci_telefon" : telefon,
+            "sanatci_email"   : email,
+            "komisyon_orani"  : komisyon_orani
+        }
+        print(degerler)
+        print(id is None)
+        if id is None:
+            self.db.sanatci_ekle(degerler)
+        else:
+            self.db.sanatci_guncelle(id, degerler)
+
+        self.sanatcilari_yukle(self.sanatci)
+        self.sanatcilari_listeye_yukle()
+
+        self.sanatci.hide()
+
+
+    def sanatcilari_yukle(self, w):
+        w.cmbSanatcilar.clear()
+        self.sanatci.cmbSanatcilar.addItem("Yeni Sanatçı", None)
+        sanatcilar = list(self.db.sanatcilari_getir())
+
+        for sanatci in sanatcilar:
+            w.cmbSanatcilar.addItem(sanatci["sanatci_ismi"], sanatci["_id"])
+
 
     def musteri_olustur(self, id, isim, telefon, email):
         degerler = {
@@ -72,13 +125,15 @@ class Ekran(QMainWindow):
         }
         print(degerler)
         print(id is None)
+        # Eğer müşteri seçilmemişse cmbMusteriler'de id'si None olan "Yeni Müşteri" item'ı seçilidir. 
         if id is None:
             self.db.musteri_ekle(degerler)
         else:
-            self.db.musteriler.update_one({"_id":id}, {"$set":degerler})
+            self.db.musteri_guncelle(id, degerler)
 
 
         self.musterileri_yukle(self.musteri)
+        self.musterileri_listeye_yukle()
 
         self.musteri.hide()
     #degerlerin öncesine $set eklenmeli mi?
@@ -113,6 +168,7 @@ class Ekran(QMainWindow):
         self.db.sergiler.update_one({"_id":id}, degerler)
         self.sergileri_yukle(self.sergi)
         self.sergileri_yukle(self.ekle)
+        self.sergileri_listeye_yukle()
         self.sergi.hide()
         
 
@@ -120,10 +176,6 @@ class Ekran(QMainWindow):
         sorgu = self.txtAra.text()
         self.eserler1 = self.db.eser_ara(sorgu)
         self.listeyi_olustur(self.eserler1)
-
-
-
-
 
 
 
@@ -199,6 +251,78 @@ class Ekran(QMainWindow):
 
                 self.tablo.item(satir, 0).setData(Qt.UserRole, eser["_id"])
             self.tablo.resizeColumnsToContents()            
+        except PyMongoError as hata:
+            QMessageBox.warning(self, "Hata", str(hata))
+
+
+    # ortak bir metotta birleştirmek zor. Çünkü ileride farklı belge eleman idlerinin dönüştürülmesi gerekecek.
+    '''def listeye_yukle(self, koleksiyon, tablo, sutun_sayisi, labels, degerler):
+        tablo.setColumnCount(sutun_sayisi)
+        tablo.setHorizontalHeaderLabels(labels)
+        tablo.setRowCount(sutun_sayisi)
+        for satir, belge in enumerate(koleksiyon):
+            for sutun, deger in enumerate(degerler):
+                tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+
+            tablo.item(satir, 0).setData(Qt.UserRole, belge["_id"])
+        tablo.resizeColumnsToContents()'''
+
+
+    def sanatcilari_listeye_yukle(self):
+        try:
+            sanatcilar = list(self.db.sanatcilari_getir())
+            self.tablo2.setColumnCount(4)
+            self.tablo2.setHorizontalHeaderLabels(
+                ["Sanatçı İsmi", "Telefon", "Email", "Komisyon Oranı"]
+            )
+            self.tablo2.setRowCount(len(sanatcilar))
+            for satir, sanatci in enumerate(sanatcilar):
+                degerler = [sanatci["sanatci_ismi"], sanatci["sanatci_telefon"], sanatci["sanatci_email"], sanatci["komisyon_orani"]]
+
+                for sutun, deger in enumerate(degerler):
+                    self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+        
+                self.tablo2.item(satir, 0).setData(Qt.UserRole, sanatci["_id"])
+            self.tablo2.resizeColumnsToContents()
+        except PyMongoError as hata:
+            QMessageBox.warning(self, "Hata", str(hata))
+
+
+    def musterileri_listeye_yukle(self):
+        try:
+            musteriler = list(self.db.musterileri_getir())
+            self.tablo3.setColumnCount(3)
+            self.tablo3.setHorizontalHeaderLabels(
+                ["Müşteri İsmi", "Telefon", "Email"]
+            )
+            self.tablo3.setRowCount(len(musteriler))
+            for satir, musteri in enumerate(musteriler):
+                degerler = [musteri["musteri_ismi"], musteri["musteri_telefon"], musteri["musteri_email"]]
+
+                for sutun, deger in enumerate(degerler):
+                    self.tablo3.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+
+                self.tablo3.item(satir, 0).setData(Qt.UserRole, musteri["_id"])
+            self.tablo3.resizeColumnsToContents()
+        except PyMongoError as hata:
+            QMessageBox.warning(self, "Hata", str(hata))
+
+
+    def sergileri_listeye_yukle(self):
+        try:
+            sergiler = list(self.db.olan_sergileri_getir())
+            self.tablo4.setColumnCount(2)
+            self.tablo4.setHorizontalHeaderLabels(
+                ["Sergi İsmi", "Renk"]
+            )
+            self.tablo4.setRowCount(len(sergiler))
+            for satir, sergi in enumerate(sergiler):
+                degerler = [sergi["sergi_ismi"], sergi["renk"]]
+                for sutun, deger in enumerate(degerler):
+                    self.tablo4.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+
+                self.tablo4.item(satir, 0).setData(Qt.UserRole, sergi["_id"])
+            self.tablo4.resizeColumnsToContents()
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -340,7 +464,7 @@ class SergiOlustur(QWidget):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "sergi-olustur.ui", self)
         self.btnKaydet.clicked.connect(self.kaydet)
-        self.renkler = {self.btnR1:(0,0,0), self.btnR2:(0,0,0), self.btnR3:(0,0,0), self.btnR4:(0,0,0), self.btnR5:(0,0,0)}
+        self.renkler = {self.btnR1:(0,50,100), self.btnR2:(0,25,60), self.btnR3:(0,30,0), self.btnR4:(21,0,0), self.btnR5:(0,0,10)}
 
     def kaydet(self):
         self.id = self.cmbSergiler.currentData()
@@ -376,6 +500,26 @@ class MusteriOlustur(QWidget):
 
         self.veri_gonderildi.emit(self.id, self.isim, self.telefon, self.email)
 
+
+class SanatciOlustur(QWidget):
+    veri_gonderildi = pyqtSignal(object, str, str, str, int)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        uic.loadUi(UI_DIR / "sanatci-olustur.ui", self)
+        self.cmbSanatcilar.addItem("Yeni Sanatçı", None)
+        self.btnKaydet.clicked.connect(self.kaydet)
+
+    def kaydet(self):
+        self.id = self.cmbSanatcilar.currentData()
+        self.isim = self.txtSanatciAdi.text()
+        self.telefon = self.txtTelefon.text()
+        self.email = self.txtEmail.text()
+        self.komisyon_orani = int(self.txtKomisyonOrani.text())
+
+        self.veri_gonderildi.emit(self.id, self.isim, self.telefon, self.email, self.komisyon_orani)
+
+        # Kontroller eklenecek.
 
 
 if __name__ == "__main__":
