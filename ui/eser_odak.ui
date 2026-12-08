@@ -35,7 +35,7 @@
      <x>670</x>
      <y>140</y>
      <width>141</width>
-     <height>100</height>
+     <height>130</height>
     </rect>
    </property>
    <layout class="QVBoxLayout" name="satLayout">
@@ -52,6 +52,9 @@
        <string>Fiyat</string>
       </property>
      </widget>
+    </item>
+    <item>
+     <widget class="QComboBox" name="cmbMusteriler"/>
     </item>
     <item>
      <widget class="QLineEdit" name="lineEdit">

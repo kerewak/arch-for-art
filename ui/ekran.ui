@@ -232,6 +232,20 @@ margin: 0px;
         </widget>
        </item>
        <item>
+        <widget class="QPushButton" name="btnMusteriEkle">
+         <property name="text">
+          <string>Müşteri Ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnSanatciEkle">
+         <property name="text">
+          <string>Sanatçı Ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QPushButton" name="btnPaketYukle">
          <property name="text">
           <string>Paket Yükle</string>

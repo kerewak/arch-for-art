@@ -41,12 +41,15 @@ class Ekran(QMainWindow):
         self.db    = Database()
         self.ekle  = EkleWidget()
         self.sergi = SergiOlustur()
+        self.musteri = MusteriOlustur()
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
         self.sergi.veri_gonderildi.connect(self.sergi_olustur)
+        self.musteri.veri_gonderildi.connect(self.musteri_olustur)
 
         self.liste.itemClicked.connect(self.eser_secildi)
         self.btnEserEkle.clicked.connect(lambda: self.pencere_ac(self.ekle))
         self.btnSergiEkle.clicked.connect(lambda: self.pencere_ac(self.sergi))
+        self.btnMusteriEkle.clicked.connect(lambda: self.pencere_ac(self.musteri))
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
         self.txtAra.textChanged.connect(self.arama_yapildi)
 
@@ -60,16 +63,40 @@ class Ekran(QMainWindow):
         self.sergileri_yukle(self.ekle)
      
 
-    def musteri_olustur(self, isim, iletisim):
-        musteri = {
+    def musteri_olustur(self, id, isim, telefon, email):
+        degerler = {
             "musteri_ismi"     : isim,
-            "musteri_iletisim" : iletisim,
+            "musteri_telefon"  : telefon,
+            "musteri_email"    : email
+            
         }
-        self.db.musteri_ekle(musteri)
+        print(degerler)
+        print(id is None)
+        if id is None:
+            self.db.musteri_ekle(degerler)
+        else:
+            self.db.musteriler.update_one({"_id":id}, {"$set":degerler})
+
+
+        self.musterileri_yukle(self.musteri)
+
+        self.musteri.hide()
+    #degerlerin öncesine $set eklenmeli mi?
+    #cmbboxtaki müşterilerin UserRole'ünü idsini ayarla.
+
+    def musterileri_yukle(self, w):
+        w.cmbMusteriler.clear()
+        self.musteri.cmbMusteriler.addItem("Yeni Müşteri", None)
+        musteriler = list(self.db.musterileri_getir())
+
+        for musteri in musteriler:
+            w.cmbMusteriler.addItem(musteri["musteri_ismi"], musteri["_id"])
 
 
 
     def sergileri_yukle(self, w):
+        w.cmbSergiler.clear()
+
         sergiler = list(self.db.sergileri_getir())
 
         for sergi in sergiler:
@@ -86,6 +113,7 @@ class Ekran(QMainWindow):
         self.db.sergiler.update_one({"_id":id}, degerler)
         self.sergileri_yukle(self.sergi)
         self.sergileri_yukle(self.ekle)
+        self.sergi.hide()
         
 
     def arama_yapildi(self):
@@ -100,7 +128,7 @@ class Ekran(QMainWindow):
 
 
 
-    def eser_kaydet(self, yol, eser_ismi, yil, tur, durum, fiyat, aciklama):
+    def eser_kaydet(self, yol, eser_ismi, sergi, yil, tur, durum, fiyat, aciklama):
         eser = {
             "yol"      : yol,
             "eser_ismi": eser_ismi,
@@ -109,7 +137,7 @@ class Ekran(QMainWindow):
             "durum"    : durum,
             "fiyat"    : fiyat,
             "aciklama" : aciklama,
-            "sergi"    : None
+            "sergi"    : sergi
         }
         self.db.eser_ekle(eser)
         self.listeye_ekle(eser)
@@ -127,7 +155,9 @@ class Ekran(QMainWindow):
         self.saydam_yap(self.eser_odak, 0.7, (0, 0, 0, 150))
         self.hizala(self.eser_odak)
         self.sergileri_yukle(self.eser_odak)
-        self.eser_odak.cmbSergiler.setCurrentText(eser["sergi"])
+        self.musterileri_yukle(self.eser_odak)
+        sergi_ismi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"]
+        self.eser_odak.cmbSergiler.setCurrentText(sergi_ismi)
         self.eser_odak.btnSergi.clicked.connect(lambda: self.sergi_ata(data))
 
         self.eser_odak.show()
@@ -161,7 +191,7 @@ class Ekran(QMainWindow):
             )
             self.tablo.setRowCount(len(eserler))
             for satir, eser in enumerate(eserler):
-                sergi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"]
+                sergi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"] 
                 degerler = [eser["eser_ismi"], sergi, eser["yil"], eser["tur"], eser["durum"], eser["fiyat"], eser["aciklama"]]
 
                 for sutun, deger in enumerate(degerler):
@@ -320,11 +350,31 @@ class SergiOlustur(QWidget):
                 self.renk = self.renkler[renk]
                 break
 
+        # veriler tam mı kontrolü yapılsın
+
         self.veri_gonderildi.emit(self.id, self.sergi_ad, self.renk)
 
     def bosalt(self):
         # Onay iste, onaylarsa sergisi o olan eserler o sergiden çıkarılacak ve sergide hiç eser kalmayacak.
         pass
+
+
+class MusteriOlustur(QWidget):
+    veri_gonderildi = pyqtSignal(object, str, str, str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        uic.loadUi(UI_DIR / "musteri-olustur.ui", self)
+        self.cmbMusteriler.addItem("Yeni Müşteri", None)
+        self.btnKaydet.clicked.connect(self.kaydet)
+
+    def kaydet(self):
+        self.id = self.cmbMusteriler.currentData()
+        self.isim = self.txtMusteriAdi.text()
+        self.telefon = self.txtTelefon.text()
+        self.email = self.txtEmail.text()
+
+        self.veri_gonderildi.emit(self.id, self.isim, self.telefon, self.email)
 
 
 

@@ -36,10 +36,16 @@ class Database:
 
 
     def musteri_ekle(self, musteri):
-        self.db.musteriler.insert_one(musteri)
+        self.musteriler.insert_one(musteri)
 
 
+    def musterileri_getir(self):
+        return self.musteriler.find()
 
+    def musteri_ara(self, id):
+        return self.musteriler.find_one(
+            {"_id":id}
+        )
 
     def sergi_guncelle(self, sergi):
         pass

@@ -13,8 +13,16 @@ Sanatçı ekleme penceresi
 
 
 
+Esere komisyon oranı eklenebilecek eklenmezse sanatçıya bağlı olan komisyon oranı çalışacak.
+oran = eser.get("komisyon_orani") or sanatci["komisyon_orani"]
 
 
+
+zorunlu olanlar * olarak işaretlensin eser oluştur penceresinde.
+
+
+
+sergi / müşteri / sanatçı seçildiğinde bilgileri txtlere doldurulması gerekiyor.
 
 
 
