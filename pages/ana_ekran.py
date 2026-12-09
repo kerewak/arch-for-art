@@ -50,6 +50,8 @@ class Ekran(QMainWindow):
         self.musteri.veri_gonderildi.connect(self.musteri_olustur)
         self.sanatci.veri_gonderildi.connect(self.sanatci_olustur)
 
+        self.tabWidget.currentChanged.connect(self.butun_listeyi_olustur)
+
         # Listeleme butonları:
         self.secili_liste = None # en son hangisi seçilmişse bir veri değişikliğinde onu tekrar çağırayım ki hazır olarak güncellenmiş hali gözüksün.
         self.btnEserler.clicked.connect(lambda: self.display(0))
@@ -83,7 +85,7 @@ class Ekran(QMainWindow):
         self.sanatcilari_yukle(self.sanatci)
         self.sanatcilari_yukle(self.ekle)
         self.musterileri_yukle(self.musteri)
-    
+
 
     #liste display
     def display(self, i):
@@ -92,12 +94,11 @@ class Ekran(QMainWindow):
 
     def sanatci_olustur(self, id, isim, telefon, email, komisyon_orani):
         degerler = {
-            "sanatci_ismi": isim,
+            "sanatci_ismi"    : isim,
             "sanatci_telefon" : telefon,
             "sanatci_email"   : email,
             "komisyon_orani"  : komisyon_orani
         }
-        print(degerler)
         print(id is None)
         if id is None:
             self.db.sanatci_ekle(degerler)
@@ -159,23 +160,21 @@ class Ekran(QMainWindow):
             w.cmbSergiler.addItem(sergi["sergi_ismi"], sergi["_id"])
 
 
-    def sergi_olustur(self, id, sergi_ad, baslangic_tarihi, bitis_tarihi, renk):
+    def sergi_olustur(self, id, sergi_ad, renk, baslangic_tarihi, bitis_tarihi):
         degerler = {
-            "$set": {
-                "sergi_ismi" : sergi_ad,
-                "renk"       : renk,
-                "baslangic_tarihi" : baslangic_tarihi,
-                "bitis_tarihi" : bitis_tarihi,
-            }
+            "sergi_ismi" : sergi_ad,
+            "renk"       : renk,
+            "baslangic_tarihi" : baslangic_tarihi,
+            "bitis_tarihi" : bitis_tarihi,
         }
         if id is None:
             self.db.sergi_ekle(degerler)
         else:
             self.db.sergi_guncelle(id, degerler)
 
-        self.sergileri_yukle(self.sanatci)
         self.sergileri_yukle(self.ekle)
-
+        self.sergileri_yukle(self.sergi)
+        self.sergileri_listeye_yukle()
         self.sergi.hide()
         
 
@@ -202,6 +201,7 @@ class Ekran(QMainWindow):
         self.db.eser_ekle(eser)
         self.listeye_ekle(eser)
         self.eserleri_yukle()
+        self.sergileri_listeye_yukle()   
 
 
     def cift_tiklandi(self, item):
@@ -226,9 +226,14 @@ class Ekran(QMainWindow):
 
     def sergi_ata(self, data):
         id = self.eser_odak.cmbSergiler.currentData()
-        self.db.esere_sergi_ata(data, id)
-        self.eserleri_yukle()
-        self.listeyi_olustur()
+        if self.db.eser_bul(data)["sergi"] != id:
+            self.db.esere_sergi_ata(data, id)
+            self.eserleri_yukle()
+            self.listeyi_olustur(self.db.eserleri_getir())
+            self.sergileri_listeye_yukle()
+            return
+        else:
+            return
 
 
     def saydam_yap(self, w, opacity, rgba) :
@@ -263,7 +268,8 @@ class Ekran(QMainWindow):
                     self.tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
                 self.tablo.item(satir, 0).setData(Qt.UserRole, eser["_id"])
-            self.tablo.resizeColumnsToContents()            
+            self.tablo.resizeColumnsToContents()
+         
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -323,14 +329,15 @@ class Ekran(QMainWindow):
 
     def sergileri_listeye_yukle(self):
         try:
-            sergiler = list(self.db.olan_sergileri_getir())
-            self.tablo4.setColumnCount(2)
+            sergiler = list(self.db.sergileri_getir())
+            self.tablo4.setColumnCount(5)
             self.tablo4.setHorizontalHeaderLabels(
-                ["Sergi İsmi", "Renk"]
+                ["Sergi İsmi", "Renk", "Başlangıç Tarihi", "Bitiş Tarihi", "Eserleri"]
             )
             self.tablo4.setRowCount(len(sergiler))
             for satir, sergi in enumerate(sergiler):
-                degerler = [sergi["sergi_ismi"], sergi["renk"]]
+                eserleri = list(self.db.sergideki_eserleri_getir(sergi["_id"]))
+                degerler = [sergi["sergi_ismi"], sergi["renk"], sergi["baslangic_tarihi"], sergi["bitis_tarihi"], eserleri]
                 for sutun, deger in enumerate(degerler):
                     self.tablo4.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
@@ -393,9 +400,11 @@ class Ekran(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.listeyi_olustur(self.eserler1)
+        self.butun_listeyi_olustur()
 
-        
+    def butun_listeyi_olustur(self):
+        self.listeyi_olustur(self.db.eserleri_getir())
+
 
     def eser_secildi(self, item):
         pass
@@ -472,7 +481,7 @@ class EserOdak(QWidget):
 
 class SergiOlustur(QWidget):
 
-    veri_gonderildi = pyqtSignal(int, str, tuple, str, str)
+    veri_gonderildi = pyqtSignal(object, str, tuple, str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -493,8 +502,8 @@ class SergiOlustur(QWidget):
 
         # tarih kontrolleri, baslangic tarihi bugünden önce olabilir, bitiş tarihi bugünden önce olamaz.
         # veriler tam mı kontrolü yapılsın
-
-        self.veri_gonderildi.emit(self.id, self.sergi_ad, self.renk)
+        print(self.id, self.sergi_ad, self.renk, self.baslangic_tarihi, self.bitis_tarihi)
+        self.veri_gonderildi.emit(self.id, self.sergi_ad, self.renk, self.baslangic_tarihi, self.bitis_tarihi)
 
     def bosalt(self):
         # Onay iste, onaylarsa sergisi o olan eserler o sergiden çıkarılacak ve sergide hiç eser kalmayacak.

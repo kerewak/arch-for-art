@@ -73,15 +73,12 @@ class Database:
 
 
     def esere_sergi_ata(self, eser_id, sergi_id):
-        sergi = self.sergi_ara(sergi_id)
-        self.eserler.update_one({"_id": eser_id}, {"$set":{"sergi": sergi["sergi_ismi"]}})
+        self.eserler.update_one({"_id": eser_id}, {"$set":{"sergi": sergi_id}})
 
 
     def sergileri_getir(self):
         return self.sergiler.find()
 
-    def olan_sergileri_getir(self):
-        return self.sergiler.find({"renk" :{"$ne": [0,0,0]}})
 
     def sergi_ara(self, sorgu):
         return self.sergiler.find_one(
@@ -92,16 +89,21 @@ class Database:
 
     def eser_ara(self, sorgu):
         if sorgu:
-            return list(self.db.eserler.find(
+            return list(self.eserler.find(
                 {"eser_ismi": {"$regex": sorgu}}
             ))
         return list(self.eserleri_getir())
 
 
     def eser_bul(self,eser_id):
-        return self.db.eserler.find_one({"_id":eser_id})
+        return self.eserler.find_one({"_id":eser_id})
 
 
+    def sanatci_eserleri_getir(self, sanatci_ismi):
+        pass
+    
+    def sergideki_eserleri_getir(self, sergi_id):
+        return [e.get("eser_ismi") for e in self.eserler.find({"sergi":sergi_id}, {"eser_ismi":1, "_id":0})]
 
     def eserleri_getir(self):
         return list(self.db.eserler.find())

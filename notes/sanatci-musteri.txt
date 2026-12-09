@@ -31,6 +31,18 @@ Eser İsmi, Tür, Yıl, Sanatçı, Sergi, Durum, Fiyat, Açıklama
 listedeki satıra ikinci kez tıklandığında eser odak aynen çıksın.
 
 
+Sanatçı İsmi, Telefon, Email, Komisyon Oranı, Eserleri
+
+
+Eser İsmi, Tür, Yıl, Sergi, Sanatçı, Durum (SATILDI), Fiyat, Sanatçı Kazancı, Galeri Kazancı.
+
+
+Müşteri İsmi, Telefon, Email, Rezerve Ettikleri, Satın Aldıkları
+
+
+Sergi İsmi, Başlangıç Tarihi, Bitiş Tarihi, Eserleri
+
+
 
 
 
