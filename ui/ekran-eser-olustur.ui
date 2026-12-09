@@ -54,7 +54,14 @@
      </widget>
     </item>
     <item>
-     <widget class="QComboBox" name="cmbSergiler"/>
+     <widget class="QLineEdit" name="txtTur">
+      <property name="alignment">
+       <set>Qt::AlignCenter</set>
+      </property>
+      <property name="placeholderText">
+       <string>Tür</string>
+      </property>
+     </widget>
     </item>
     <item>
      <widget class="QLineEdit" name="txtYil">
@@ -67,22 +74,16 @@
      </widget>
     </item>
     <item>
-     <widget class="QLineEdit" name="txtTur">
-      <property name="alignment">
-       <set>Qt::AlignCenter</set>
-      </property>
+     <widget class="QComboBox" name="cmbSergiler">
       <property name="placeholderText">
-       <string>Tür</string>
+       <string>Sergi</string>
       </property>
      </widget>
     </item>
     <item>
-     <widget class="QLineEdit" name="txtFiyat">
-      <property name="alignment">
-       <set>Qt::AlignCenter</set>
-      </property>
+     <widget class="QComboBox" name="cmbSanatcilar">
       <property name="placeholderText">
-       <string>Fiyat</string>
+       <string>Sanatçı</string>
       </property>
      </widget>
     </item>
@@ -104,6 +105,16 @@
         <string>Satılık değil</string>
        </property>
       </item>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLineEdit" name="txtFiyat">
+      <property name="alignment">
+       <set>Qt::AlignCenter</set>
+      </property>
+      <property name="placeholderText">
+       <string>Fiyat</string>
+      </property>
      </widget>
     </item>
     <item>

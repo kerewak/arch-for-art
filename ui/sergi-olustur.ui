@@ -100,6 +100,30 @@
      </layout>
     </item>
     <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QLabel" name="lblBaslangic">
+        <property name="text">
+         <string>Başlangıc tarihi:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="dateBaslangic"/>
+      </item>
+      <item>
+       <widget class="QLabel" name="lblBitis">
+        <property name="text">
+         <string>Bitiş tarihi:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QDateEdit" name="dateBitis"/>
+      </item>
+     </layout>
+    </item>
+    <item>
      <widget class="QPushButton" name="btnBosalt">
       <property name="text">
        <string>Boşalt</string>

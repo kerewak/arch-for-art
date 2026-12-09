@@ -25,6 +25,34 @@ zorunlu olanlar * olarak işaretlensin eser oluştur penceresinde.
 sergi / müşteri / sanatçı seçildiğinde bilgileri txtlere doldurulması gerekiyor.
 
 
+Eser İsmi, Tür, Yıl, Sanatçı, Sergi, Durum, Fiyat, Açıklama
+
+
+listedeki satıra ikinci kez tıklandığında eser odak aynen çıksın.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -22,18 +22,17 @@ class Database:
                 self.db.create_collection(name)
 
         if self.sergiler.count_documents({}) == 0:
-                self.sergiler.insert_many([
+                '''self.sergiler.insert_many([
                     {"_id":1, "sergi_ismi":"Sergi_1", "renk":(0, 0, 0)},
                     {"_id":2, "sergi_ismi":"Sergi_2", "renk":(0, 0, 0)},
                     {"_id":3, "sergi_ismi":"Sergi_3", "renk":(0, 0, 0)},
                     {"_id":4, "sergi_ismi":"Sergi_4", "renk":(0, 0, 0)},
                     {"_id":5, "sergi_ismi":"Sergi_5", "renk":(0, 0, 0)},
-                ])
+                ])'''
                
 
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
-
 
     def sanatci_ekle(self, sanatci):
         self.sanatcilar.insert_one(sanatci)
@@ -65,8 +64,13 @@ class Database:
             {"_id":id}
         )
 
-    def sergi_guncelle(self, sergi):
-        pass
+
+    def sergi_ekle(self, sergi):
+        self.sergiler.insert_one(sergi)
+
+    def sergi_guncelle(self, id, degerler):
+        self.sergiler.update_one({"_id":id}, {"$set":degerler})
+
 
     def esere_sergi_ata(self, eser_id, sergi_id):
         sergi = self.sergi_ara(sergi_id)
