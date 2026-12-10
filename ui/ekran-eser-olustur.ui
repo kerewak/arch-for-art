@@ -133,6 +133,16 @@
      </widget>
     </item>
     <item>
+     <widget class="QLineEdit" name="txtKomisyonOrani">
+      <property name="alignment">
+       <set>Qt::AlignCenter</set>
+      </property>
+      <property name="placeholderText">
+       <string>Komisyon Oranı</string>
+      </property>
+     </widget>
+    </item>
+    <item>
      <widget class="QPushButton" name="btnGonder">
       <property name="text">
        <string>Gönder</string>

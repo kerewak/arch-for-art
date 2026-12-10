@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QFormLayout,
     QLabel, QLineEdit, QPushButton, QMessageBox
 )
+from pages.ana_ekran import Ekran
 
 KULLANICI_AD = "Kerem"
 PAROLA = "12345"
@@ -12,7 +13,7 @@ PAROLA = "12345"
 class Giris_Ekrani(QMainWindow):
     def __init__(self):
         super().__init__()
-        uic.loadUi("giris_ekrani.ui", self)
+        uic.loadUi("ui/giris_ekrani.ui", self)
         self.btnGiris.clicked.connect(self.bekle)
 
 
@@ -37,6 +38,8 @@ class Giris_Ekrani(QMainWindow):
         self.setEnabled(True)
         if onay: 
             self.lblDurum.setText("Giriş yapılıyor...") 
+            self.ekran = Ekran()
+            self.ekran.show()
 
         else:
             QMessageBox.warning(self, "Hata", "Giriş bilgisi hatalı.")

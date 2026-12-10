@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import QApplication, QMessageBox
 from pymongo.errors import PyMongoError
 from services.database import Database
 from pages.ana_ekran import Ekran
+from pages.giris_ekrani import Giris_Ekrani
 
 
 
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     try:
         pencere = Ekran()
+        #pencere = Giris_Ekrani()
         pencere.show()
     except PyMongoError as hata:
         QMessageBox.critical(None, 'MongoDB Bağlantı Hatası', str(hata))

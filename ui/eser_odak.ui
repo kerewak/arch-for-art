@@ -66,7 +66,7 @@
     <item>
      <widget class="QPushButton" name="btnMusteri">
       <property name="text">
-       <string>Sat</string>
+       <string>Rezerve et</string>
       </property>
      </widget>
     </item>

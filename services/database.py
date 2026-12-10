@@ -9,6 +9,8 @@ class Database:
         self.check_connection()
         self.db = self.client["arch_db"]
         self.eserler = self.db["eserler"]
+        self.satilan_eserler = self.db["satilan_eserler"]
+        self.ziyaretciler = self.db["ziyaretciler"]
         self.sergiler = self.db["sergiler"]
         self.sanatcilar = self.db["sanatcilar"]
         self.musteriler = self.db["musteriler"]
@@ -17,7 +19,7 @@ class Database:
 
 
     def collection_olustur(self):
-        for name in ('eserler', 'sergiler', 'sanatcilar', 'musteriler', 'hesaplar'):
+        for name in ('eserler', 'satilan_eserler', 'ziyaretciler', 'sergiler', 'sanatcilar', 'musteriler', 'hesaplar'):
             if name not in self.db.list_collection_names():
                 self.db.create_collection(name)
 
@@ -33,6 +35,16 @@ class Database:
 
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
+
+    def satilan_eser_ekle(self, satis_belgesi):
+        self.satilan_eserler.insert_one(satis_belgesi)
+
+    def satilan_eserleri_getir(self):
+        return self.satilan_eserler.find()
+
+    def ziyaretci_ekle(self):
+        pass
+
 
     def sanatci_ekle(self, sanatci):
         self.sanatcilar.insert_one(sanatci)
@@ -105,12 +117,15 @@ class Database:
         return self.eserler.find_one({"_id":eser_id})
 
 
+    def eser_sil(self, eser_id):
+        self.eserler.delete_one({"_id":eser_id})
+
+
     def eser_rezerve_et(self, eser_id):
         self.eserler.update_one({"_id": eser_id}, {"$set":{"durum": "Rezerve"}})   
 
     def eser_sat(self, eser_id):
         self.eserler.update_one({"_id": eser_id}, {"$set":{"durum": "Satildi"}})
-
 
     def musteri_rezerve_eserleri_getir(self, musteri_id):
         return [e.get("eser_ismi") for e in self.eserler.find({"musteri":musteri_id, "durum":"Rezerve"}, {"eser_ismi":1, "_id":0})]       

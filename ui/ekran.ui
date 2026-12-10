@@ -18,7 +18,7 @@
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
@@ -190,6 +190,20 @@ margin: 0px;
               </widget>
              </item>
              <item>
+              <widget class="QPushButton" name="btnSatilanEserler">
+               <property name="text">
+                <string>Satılan Eserler</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnZiyaretciler">
+               <property name="text">
+                <string>Ziyaretçiler</string>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="QPushButton" name="btnSanatcilar">
                <property name="text">
                 <string>Sanatçılar</string>
@@ -215,7 +229,7 @@ margin: 0px;
            <item>
             <widget class="QStackedWidget" name="stack">
              <property name="currentIndex">
-              <number>0</number>
+              <number>1</number>
              </property>
              <widget class="QWidget" name="page1">
               <widget class="QTableWidget" name="tablo">
@@ -273,6 +287,42 @@ margin: 0px;
              </widget>
              <widget class="QWidget" name="page4">
               <widget class="QTableWidget" name="tablo4">
+               <property name="geometry">
+                <rect>
+                 <x>0</x>
+                 <y>0</y>
+                 <width>950</width>
+                 <height>451</height>
+                </rect>
+               </property>
+               <property name="frameShape">
+                <enum>QFrame::NoFrame</enum>
+               </property>
+               <property name="editTriggers">
+                <set>QAbstractItemView::NoEditTriggers</set>
+               </property>
+              </widget>
+             </widget>
+             <widget class="QWidget" name="page5">
+              <widget class="QTableWidget" name="tablo5">
+               <property name="geometry">
+                <rect>
+                 <x>0</x>
+                 <y>0</y>
+                 <width>950</width>
+                 <height>451</height>
+                </rect>
+               </property>
+               <property name="frameShape">
+                <enum>QFrame::NoFrame</enum>
+               </property>
+               <property name="editTriggers">
+                <set>QAbstractItemView::NoEditTriggers</set>
+               </property>
+              </widget>
+             </widget>
+             <widget class="QWidget" name="page6">
+              <widget class="QTableWidget" name="tablo6">
                <property name="geometry">
                 <rect>
                  <x>0</x>

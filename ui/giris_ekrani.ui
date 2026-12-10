@@ -37,7 +37,7 @@ QLineEdit#txtParola {
       <item>
        <widget class="QLabel" name="lblBaslik">
         <property name="text">
-         <string>Sanat - Galerisi - Yönetimi</string>
+         <string>Arch for Art</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignBottom|Qt::AlignHCenter</set>

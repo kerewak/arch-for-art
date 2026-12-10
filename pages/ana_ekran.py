@@ -55,9 +55,11 @@ class Ekran(QMainWindow):
         # Listeleme butonları:
         self.secili_liste = None # en son hangisi seçilmişse bir veri değişikliğinde onu tekrar çağırayım ki hazır olarak güncellenmiş hali gözüksün.
         self.btnEserler.clicked.connect(lambda: self.display(0))
-        self.btnSanatcilar.clicked.connect(lambda: self.display(1))
-        self.btnMusteriler.clicked.connect(lambda: self.display(2))
-        self.btnSergiler.clicked.connect(lambda: self.display(3))
+        self.btnSatilanEserler.clicked.connect(lambda: self.display(1))
+        self.btnZiyaretciler.clicked.connect(lambda: self.display(2))
+        self.btnSanatcilar.clicked.connect(lambda: self.display(3))
+        self.btnMusteriler.clicked.connect(lambda: self.display(4))
+        self.btnSergiler.clicked.connect(lambda: self.display(5))
 
         self.tabWidget.currentChanged.connect(lambda index: self.genislik_kontrol()) # index yutulsun.
         self.liste.itemClicked.connect(self.eser_secildi)
@@ -85,6 +87,7 @@ class Ekran(QMainWindow):
         self.sanatcilari_yukle(self.sanatci)
         self.sanatcilari_yukle(self.ekle)
         self.musterileri_yukle(self.musteri)
+        self.satilan_eserleri_yukle()
 
 
     #liste display
@@ -181,12 +184,12 @@ class Ekran(QMainWindow):
     def arama_yapildi(self):
         sorgu = self.txtAra.text()
         self.eserler1 = self.db.eser_ara(sorgu)
-        self.listeyi_olustur(self.eserler1)
+        self.listeyi_olustur(self.db.eserleri_getir())
 
 
 
 
-    def eser_kaydet(self, yol, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, aciklama):
+    def eser_kaydet(self, yol, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama):
         eser = {
             "yol"      : yol,
             "eser_ismi": eser_ismi,
@@ -196,6 +199,7 @@ class Ekran(QMainWindow):
             "sergi"    : sergi,
             "durum"    : durum,
             "fiyat"    : fiyat,
+            "komisyon_orani" : komisyon_orani,
             "aciklama" : aciklama,
             "musteri"  : None
         }
@@ -239,16 +243,41 @@ class Ekran(QMainWindow):
         eser = self.db.eser_bul(data)
         if eser["durum"] == "Satışta":
             musteri_id = self.eser_odak.cmbMusteriler.currentData()
-            self.db.esere_musteri_ata(data, musteri_id)
-            self.db.eser_rezerve_et(data)
-            self.eser_odak.btnMusteri.setText("Sat")
+            if musteri_id is not None: 
+                self.db.esere_musteri_ata(data, musteri_id)
+                self.db.eser_rezerve_et(data)
+                self.eser_odak.btnMusteri.setText("Sat")
 
         if eser["durum"] == "Rezerve":
-            self.db.eser_sat(data)        
+            current_time = QDateTime.currentDateTime().toString("dd.MM.yyyy HH:mm")
+            self.db.eser_sat(data)     
+            if eser.get("komisyon") is not None:
+                sanatci_kazanci = eser["fiyat"] * eser["komisyon_orani"] / 100
+            else:
+                sanatci = self.db.sanatci_ara(eser["sanatci"])
+                sanatci_kazanci = eser["fiyat"] * sanatci["komisyon_orani"] / 100
+            galeri_kazanci = eser["fiyat"] - sanatci_kazanci
+            satis_belgesi = {
+                "eser_ismi": eser["eser_ismi"],
+                "tarih":current_time,
+                "durum":eser["durum"],
+                "tur":eser["tur"],
+                "yil":eser["yil"],
+                "sergi":eser["sergi"],
+                "sanatci":eser["sanatci"],
+                "fiyat":eser["fiyat"],
+                "sanatci_kazanci":sanatci_kazanci,
+                "galeri_kazanci":galeri_kazanci,
+                "aciklama":eser["aciklama"]
+
+            }
+            self.db.satilan_eser_ekle(satis_belgesi)
+            self.db.eser_sil(data)
             self.eser_odak.hide()
 
         self.eserleri_yukle()
         self.listeyi_olustur(self.db.eserleri_getir())
+        self.satilan_eserleri_yukle()
         self.musterileri_listeye_yukle()
 
 
@@ -300,7 +329,40 @@ class Ekran(QMainWindow):
          
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
+            '''
+                "eser_ismi": eser["eser_ismi"],
+                "durum":eser["durum"],
+                "tur":eser["tur"],
+                "yil":eser["yil"],
+                "sergi":eser["sergi"],
+                "sanatci":sanatci,
+                "fiyat":eser["fiyat"],
+                "sanatci_kazanci":sanatci_kazanci,
+                "galeri_kazanci":galeri_kazanci,
+                "aciklama":eser["aciklama"]'''
+    def satilan_eserleri_yukle(self):
+        try:
+            eserler = list(self.db.satilan_eserleri_getir())
+            self.tablo2.setColumnCount(10)
+            self.tablo2.setHorizontalHeaderLabels(
+                ["Eser İsmi", "Durum", "Tarih", "Tür", "Yıl", "Sergi", "Sanatçı", "Fiyat", "Sanatçı Kazancı", "Galeri Kazancı", "Açıklama"]
+            )
+            self.tablo2.setRowCount(len(eserler))
+            for satir, eser in enumerate(eserler):
+                sergi   = eser["sergi"]
+                sanatci = eser["sanatci"]
+                sergi   = self.db.sergi_ara(eser["sergi"])["sergi_ismi"] if sergi is not None else "--"
+                sanatci = self.db.sanatci_ara(eser["sanatci"])["sanatci_ismi"] if sanatci is not None else "--"
+                degerler = [eser["eser_ismi"], eser["durum"], eser["tarih"], eser["tur"], eser["yil"], sergi, sanatci, eser["fiyat"], eser["sanatci_kazanci"], eser["galeri_kazanci"], eser["aciklama"]]
 
+                for sutun, deger in enumerate(degerler):
+                    self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+
+                self.tablo2.item(satir, 0).setData(Qt.UserRole, eser["_id"])
+            self.tablo2.resizeColumnsToContents()
+         
+        except PyMongoError as hata:
+            QMessageBox.warning(self, "Hata", str(hata))
 
     # ortak bir metotta birleştirmek zor. Çünkü ileride farklı belge eleman idlerinin dönüştürülmesi gerekecek.
     '''def listeye_yukle(self, koleksiyon, tablo, sutun_sayisi, labels, degerler):
@@ -318,20 +380,20 @@ class Ekran(QMainWindow):
     def sanatcilari_listeye_yukle(self):
         try:
             sanatcilar = list(self.db.sanatcilari_getir())
-            self.tablo2.setColumnCount(5)
-            self.tablo2.setHorizontalHeaderLabels(
+            self.tablo4.setColumnCount(5)
+            self.tablo4.setHorizontalHeaderLabels(
                 ["Sanatçı İsmi", "Telefon", "Email", "Komisyon Oranı", "Eserleri"]
             )
-            self.tablo2.setRowCount(len(sanatcilar))
+            self.tablo4.setRowCount(len(sanatcilar))
             for satir, sanatci in enumerate(sanatcilar):
                 eserleri = list(self.db.sanatci_eserleri_getir(sanatci["_id"]))
                 degerler = [sanatci["sanatci_ismi"], sanatci["sanatci_telefon"], sanatci["sanatci_email"], sanatci["komisyon_orani"], eserleri]
 
                 for sutun, deger in enumerate(degerler):
-                    self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    self.tablo4.setItem(satir, sutun, QTableWidgetItem(str(deger)))
         
-                self.tablo2.item(satir, 0).setData(Qt.UserRole, sanatci["_id"])
-            self.tablo2.resizeColumnsToContents()
+                self.tablo4.item(satir, 0).setData(Qt.UserRole, sanatci["_id"])
+            self.tablo4.resizeColumnsToContents()
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -339,21 +401,21 @@ class Ekran(QMainWindow):
     def musterileri_listeye_yukle(self):
         try:
             musteriler = list(self.db.musterileri_getir())
-            self.tablo3.setColumnCount(5)
-            self.tablo3.setHorizontalHeaderLabels(
+            self.tablo5.setColumnCount(5)
+            self.tablo5.setHorizontalHeaderLabels(
                 ["Müşteri İsmi", "Telefon", "Email", "Rezerve Eserleri", "Satın Eserleri"]
             )
-            self.tablo3.setRowCount(len(musteriler))
+            self.tablo5.setRowCount(len(musteriler))
             for satir, musteri in enumerate(musteriler):
                 rezerve_eserleri = list(self.db.musteri_rezerve_eserleri_getir(musteri["_id"]))
                 satin_eserleri   = list(self.db.musteri_satin_eserleri_getir(musteri["_id"]))
                 degerler = [musteri["musteri_ismi"], musteri["musteri_telefon"], musteri["musteri_email"], rezerve_eserleri, satin_eserleri]
 
                 for sutun, deger in enumerate(degerler):
-                    self.tablo3.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    self.tablo5.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
-                self.tablo3.item(satir, 0).setData(Qt.UserRole, musteri["_id"])
-            self.tablo3.resizeColumnsToContents()
+                self.tablo5.item(satir, 0).setData(Qt.UserRole, musteri["_id"])
+            self.tablo5.resizeColumnsToContents()
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -361,19 +423,19 @@ class Ekran(QMainWindow):
     def sergileri_listeye_yukle(self):
         try:
             sergiler = list(self.db.sergileri_getir())
-            self.tablo4.setColumnCount(5)
-            self.tablo4.setHorizontalHeaderLabels(
+            self.tablo6.setColumnCount(5)
+            self.tablo6.setHorizontalHeaderLabels(
                 ["Sergi İsmi", "Renk", "Başlangıç Tarihi", "Bitiş Tarihi", "Eserleri"]
             )
-            self.tablo4.setRowCount(len(sergiler))
+            self.tablo6.setRowCount(len(sergiler))
             for satir, sergi in enumerate(sergiler):
                 eserleri = list(self.db.sergideki_eserleri_getir(sergi["_id"]))
                 degerler = [sergi["sergi_ismi"], sergi["renk"], sergi["baslangic_tarihi"], sergi["bitis_tarihi"], eserleri]
                 for sutun, deger in enumerate(degerler):
-                    self.tablo4.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    self.tablo6.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
-                self.tablo4.item(satir, 0).setData(Qt.UserRole, sergi["_id"])
-            self.tablo4.resizeColumnsToContents()
+                self.tablo6.item(satir, 0).setData(Qt.UserRole, sergi["_id"])
+            self.tablo6.resizeColumnsToContents()
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -437,7 +499,7 @@ class Ekran(QMainWindow):
         self.currentWidth = self.liste.viewport().width()
         if abs(self.listeWidth - self.currentWidth) >= 100:
             self.listeWidth = self.currentWidth
-            self.listeyi_olustur()
+            self.listeyi_olustur(self.db.eserleri_getir())
        
 
 
@@ -452,7 +514,7 @@ class Ekran(QMainWindow):
 
 class EkleWidget(QWidget):
 
-    veri_gonderildi = pyqtSignal(str, str, str, str, object, object, str, int, str)
+    veri_gonderildi = pyqtSignal(str, str, str, str, object, object, str, int, int, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -481,10 +543,19 @@ class EkleWidget(QWidget):
         sergi = self.cmbSergiler.currentData()
         durum = self.cmbDurum.currentText()  
         fiyat = int(self.txtFiyat.text())
+        komisyon_orani = self.txtKomisyonOrani.text()
+        if komisyon_orani == "": komisyon_orani = None
+        else:
+            try:
+                komisyon_orani = int(komisyon_orani)
+            except:
+                pass
+
+
         aciklama = self.txtAciklama.text()
 
         if eser_ismi and self.resim_yolu:
-            self.veri_gonderildi.emit(self.resim_yolu, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, aciklama)
+            self.veri_gonderildi.emit(self.resim_yolu, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama)
             self.resim_yolu = ""
             self.close()
 
