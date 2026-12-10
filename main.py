@@ -17,8 +17,8 @@ class Main:
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     try:
-        pencere = Ekran()
-        #pencere = Giris_Ekrani()
+        #pencere = Ekran()
+        pencere = Giris_Ekrani()
         pencere.show()
     except PyMongoError as hata:
         QMessageBox.critical(None, 'MongoDB Bağlantı Hatası', str(hata))

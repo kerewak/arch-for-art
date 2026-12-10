@@ -6,6 +6,7 @@ from PyQt5.QtWidgets import (
     QLabel, QLineEdit, QPushButton, QMessageBox
 )
 from pages.ana_ekran import Ekran
+from services.database import Database
 
 KULLANICI_AD = "Kerem"
 PAROLA = "12345"
@@ -14,31 +15,52 @@ class Giris_Ekrani(QMainWindow):
     def __init__(self):
         super().__init__()
         uic.loadUi("ui/giris_ekrani.ui", self)
-        self.btnGiris.clicked.connect(self.bekle)
+        self.db = Database()
+        self.btnGiris.clicked.connect(self.giris)
+        self.btnKayit.clicked.connect(self.kayit)
+        self.kullanicilar = self.db.kullanicilari_getir()
 
 
-    def kontrol(self):
-        onay = False
+    def giris(self):
         girilen_ad = self.txtKullanici.text()
         girilen_parola = self.txtParola.text()
+        self.kullanici = self.db.kullanici_ara(girilen_ad, girilen_parola)
+        if self.kullanici is None: self.giris_yap(False)
+        else: self.giris_yap(True)    
 
-        if (girilen_ad == KULLANICI_AD 
-            and girilen_parola == PAROLA):
-            onay = True         
-                         
-        self.giris(onay)    
 
+    def kayit(self):
+        girilen_ad = self.txtKullanici.text()
+        girilen_parola = self.txtParola.text()
+        self.kullanici = self.db.kullanici_ara(girilen_ad, girilen_parola)
+        if self.kullanici is None: 
+            self.kullanici_olustur(girilen_ad, girilen_parola)
+            self.kayit_yap(True)
+        else: self.kayit_yap(False)    
+
+
+
+    def kullanici_olustur(self, kullanici_adi, parola):
+        kullanici = {  
+            "kullanici_adi": kullanici_adi,
+            "parola":parola
+        }
+        self.db.kullanici_ekle(kullanici)
     
-    def bekle(self):
-        self.setEnabled(False)
-        QTimer.singleShot(800, lambda: self.kontrol()) 
-  
 
-    def giris(self, onay):
-        self.setEnabled(True)
+    def kayit_yap(self, onay):
+        if onay: self.lblDurum.setText("Kayıt yapıldı.")
+        else:
+            QMessageBox.warning(self, "Hata", "Kullanıcı ismi zaten var.")
+            self.lblDurum.setText("Kullanıcı ismi zaten var.")
+ 
+
+
+    def giris_yap(self, onay):
         if onay: 
             self.lblDurum.setText("Giriş yapılıyor...") 
-            self.ekran = Ekran()
+            self.ekran = Ekran(self.kullanici["_id"])
+            self.hide()
             self.ekran.show()
 
         else:

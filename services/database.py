@@ -8,6 +8,7 @@ class Database:
         self.client = MongoClient(URI, ServerSelectionTimeoutMS = 4000)
         self.check_connection()
         self.db = self.client["arch_db"]
+        self.kullanicilar = self.db["kullanicilar"]
         self.eserler = self.db["eserler"]
         self.satilan_eserler = self.db["satilan_eserler"]
         self.ziyaretciler = self.db["ziyaretciler"]
@@ -15,11 +16,14 @@ class Database:
         self.sanatcilar = self.db["sanatcilar"]
         self.musteriler = self.db["musteriler"]
         self.hesaplar = self.db["hesaplar"]
+        self.ayarlar = self.db["ayarlar"]
         self.collection_olustur()
+
+        #self.ornek_verileri_aktar()
 
 
     def collection_olustur(self):
-        for name in ('eserler', 'satilan_eserler', 'ziyaretciler', 'sergiler', 'sanatcilar', 'musteriler', 'hesaplar'):
+        for name in ('kullanicilar', 'eserler', 'satilan_eserler', 'ziyaretciler', 'sergiler', 'sanatcilar', 'musteriler', 'hesaplar', 'ayarlar'):
             if name not in self.db.list_collection_names():
                 self.db.create_collection(name)
 
@@ -31,10 +35,24 @@ class Database:
                     {"_id":4, "sergi_ismi":"Sergi_4", "renk":(0, 0, 0)},
                     {"_id":5, "sergi_ismi":"Sergi_5", "renk":(0, 0, 0)},
                 ])'''
-               
+
+            
 
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
+
+
+    def kullanicilari_getir(self):
+        return self.db.kullanicilar.find()
+
+    def kullanici_ekle(self, kullanici):
+        self.db.kullanicilar.insert_one(kullanici)
+
+    def kullanici_ara(self, kullanici_adi, parola):
+        return self.db.kullanicilar.find_one({"kullanici_adi":kullanici_adi, "parola":parola})
+
+    def kullanici_id_ara(self, kullanici_id):
+        return self.db.kullanicilar.find_one({"_id":kullanici_id})
 
     def satilan_eser_ekle(self, satis_belgesi):
         self.satilan_eserler.insert_one(satis_belgesi)

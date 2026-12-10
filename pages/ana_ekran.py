@@ -33,10 +33,9 @@ class Ekran(QMainWindow):
     BOSLUK = 10
     CUBUK_PAYI = 20
 
-    def __init__(self):
+    def __init__(self, kullanici_id):
         super().__init__()
         uic.loadUi(UI_DIR / "ekran.ui", self)
-
         self.liste = self.listEser
         self.db    = Database()
         self.ekle  = EkleWidget()
@@ -45,6 +44,8 @@ class Ekran(QMainWindow):
         self.sanatci = SanatciOlustur()
         self.eser_odak = None
         self.listeWidth = 0
+        kullanici_ismi = self.db.kullanici_id_ara(kullanici_id)["kullanici_adi"]
+        self.lblOturum.setText("@"+kullanici_ismi)
 
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
         self.sergi.veri_gonderildi.connect(self.sergi_olustur)
