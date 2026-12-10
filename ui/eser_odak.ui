@@ -64,7 +64,7 @@
      </widget>
     </item>
     <item>
-     <widget class="QPushButton" name="pushButton">
+     <widget class="QPushButton" name="btnMusteri">
       <property name="text">
        <string>Sat</string>
       </property>

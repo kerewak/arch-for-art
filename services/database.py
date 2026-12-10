@@ -55,6 +55,9 @@ class Database:
         self.musteriler.update_one({"_id":id}, {"$set":degerler})
         
 
+    def esere_musteri_ata(self, eser_id, musteri_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set":{"musteri":musteri_id}})
+
     def musterileri_getir(self):
         return self.musteriler.find()
 
@@ -71,6 +74,9 @@ class Database:
     def sergi_guncelle(self, id, degerler):
         self.sergiler.update_one({"_id":id}, {"$set":degerler})
 
+
+    def esere_musteri_ata(self, eser_id, sergi_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set":{"musteri": sergi_id}})
 
     def esere_sergi_ata(self, eser_id, sergi_id):
         self.eserler.update_one({"_id": eser_id}, {"$set":{"sergi": sergi_id}})
@@ -99,14 +105,27 @@ class Database:
         return self.eserler.find_one({"_id":eser_id})
 
 
-    def sanatci_eserleri_getir(self, sanatci_ismi):
-        pass
+    def eser_rezerve_et(self, eser_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set":{"durum": "Rezerve"}})   
+
+    def eser_sat(self, eser_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set":{"durum": "Satildi"}})
+
+
+    def musteri_rezerve_eserleri_getir(self, musteri_id):
+        return [e.get("eser_ismi") for e in self.eserler.find({"musteri":musteri_id, "durum":"Rezerve"}, {"eser_ismi":1, "_id":0})]       
+    def musteri_satin_eserleri_getir(self, musteri_id):
+        return [e.get("eser_ismi") for e in self.eserler.find({"musteri":musteri_id, "durum":"Satildi"}, {"eser_ismi":1, "_id":0})]
+
+
+    def sanatci_eserleri_getir(self, sanatci_id):
+        return [e.get("eser_ismi") for e in self.eserler.find({"sanatci":sanatci_id}, {"eser_ismi":1, "_id":0})]
     
     def sergideki_eserleri_getir(self, sergi_id):
         return [e.get("eser_ismi") for e in self.eserler.find({"sergi":sergi_id}, {"eser_ismi":1, "_id":0})]
 
     def eserleri_getir(self):
-        return list(self.db.eserler.find())
+        return list(self.db.eserler.find({"durum": {"$ne": "Satildi"}}))
 
 
     def eser_ekle(self, eser):

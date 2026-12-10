@@ -44,6 +44,9 @@ Sergi İsmi, Başlangıç Tarihi, Bitiş Tarihi, Eserleri
 
 
 
+TODO:
+Eser odak: sanatçı işlemleri ve satılık değilse satılık olarak ayarlayabilme
+
 
 
 

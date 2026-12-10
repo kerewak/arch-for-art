@@ -44,13 +44,13 @@ class Ekran(QMainWindow):
         self.musteri = MusteriOlustur()
         self.sanatci = SanatciOlustur()
         self.eser_odak = None
+        self.listeWidth = 0
 
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
         self.sergi.veri_gonderildi.connect(self.sergi_olustur)
         self.musteri.veri_gonderildi.connect(self.musteri_olustur)
         self.sanatci.veri_gonderildi.connect(self.sanatci_olustur)
 
-        self.tabWidget.currentChanged.connect(self.butun_listeyi_olustur)
 
         # Listeleme butonları:
         self.secili_liste = None # en son hangisi seçilmişse bir veri değişikliğinde onu tekrar çağırayım ki hazır olarak güncellenmiş hali gözüksün.
@@ -59,7 +59,7 @@ class Ekran(QMainWindow):
         self.btnMusteriler.clicked.connect(lambda: self.display(2))
         self.btnSergiler.clicked.connect(lambda: self.display(3))
 
-
+        self.tabWidget.currentChanged.connect(lambda index: self.genislik_kontrol()) # index yutulsun.
         self.liste.itemClicked.connect(self.eser_secildi)
         self.btnEserEkle.clicked.connect(lambda: self.pencere_ac(self.ekle))
         self.btnSergiEkle.clicked.connect(lambda: self.pencere_ac(self.sergi))
@@ -196,7 +196,8 @@ class Ekran(QMainWindow):
             "sergi"    : sergi,
             "durum"    : durum,
             "fiyat"    : fiyat,
-            "aciklama" : aciklama
+            "aciklama" : aciklama,
+            "musteri"  : None
         }
         self.db.eser_ekle(eser)
         self.listeye_ekle(eser)
@@ -216,13 +217,40 @@ class Ekran(QMainWindow):
         self.hizala(self.eser_odak)
         self.sergileri_yukle(self.eser_odak)
         self.musterileri_yukle(self.eser_odak)
+        self.eser_odak.btnSergi.clicked.connect(lambda: self.sergi_ata(data))
+        self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(data))
 
-        if eser["sergi"] != None:
+        if eser.get("sergi") is not None:
             sergi_ismi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"]
             self.eser_odak.cmbSergiler.setCurrentText(sergi_ismi)
-        self.eser_odak.btnSergi.clicked.connect(lambda: self.sergi_ata(data))
+
+        if eser.get("musteri") is not None:
+            musteri_ismi = self.db.musteri_ara(eser["musteri"])["musteri_ismi"]
+            self.eser_odak.cmbMusteriler.setCurrentText(musteri_ismi)
+
+
+        if eser["durum"] == "Satışta": self.eser_odak.btnMusteri.setText("Rezerve Et")
+        if eser["durum"] == "Rezerve": self.eser_odak.btnMusteri.setText("Sat")
 
         self.eser_odak.show()
+
+
+    def musteri_islem(self, data):
+        eser = self.db.eser_bul(data)
+        if eser["durum"] == "Satışta":
+            musteri_id = self.eser_odak.cmbMusteriler.currentData()
+            self.db.esere_musteri_ata(data, musteri_id)
+            self.db.eser_rezerve_et(data)
+            self.eser_odak.btnMusteri.setText("Sat")
+
+        if eser["durum"] == "Rezerve":
+            self.db.eser_sat(data)        
+            self.eser_odak.hide()
+
+        self.eserleri_yukle()
+        self.listeyi_olustur(self.db.eserleri_getir())
+        self.musterileri_listeye_yukle()
+
 
     def sergi_ata(self, data):
         id = self.eser_odak.cmbSergiler.currentData()
@@ -290,13 +318,14 @@ class Ekran(QMainWindow):
     def sanatcilari_listeye_yukle(self):
         try:
             sanatcilar = list(self.db.sanatcilari_getir())
-            self.tablo2.setColumnCount(4)
+            self.tablo2.setColumnCount(5)
             self.tablo2.setHorizontalHeaderLabels(
-                ["Sanatçı İsmi", "Telefon", "Email", "Komisyon Oranı"]
+                ["Sanatçı İsmi", "Telefon", "Email", "Komisyon Oranı", "Eserleri"]
             )
             self.tablo2.setRowCount(len(sanatcilar))
             for satir, sanatci in enumerate(sanatcilar):
-                degerler = [sanatci["sanatci_ismi"], sanatci["sanatci_telefon"], sanatci["sanatci_email"], sanatci["komisyon_orani"]]
+                eserleri = list(self.db.sanatci_eserleri_getir(sanatci["_id"]))
+                degerler = [sanatci["sanatci_ismi"], sanatci["sanatci_telefon"], sanatci["sanatci_email"], sanatci["komisyon_orani"], eserleri]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
@@ -310,13 +339,15 @@ class Ekran(QMainWindow):
     def musterileri_listeye_yukle(self):
         try:
             musteriler = list(self.db.musterileri_getir())
-            self.tablo3.setColumnCount(3)
+            self.tablo3.setColumnCount(5)
             self.tablo3.setHorizontalHeaderLabels(
-                ["Müşteri İsmi", "Telefon", "Email"]
+                ["Müşteri İsmi", "Telefon", "Email", "Rezerve Eserleri", "Satın Eserleri"]
             )
             self.tablo3.setRowCount(len(musteriler))
             for satir, musteri in enumerate(musteriler):
-                degerler = [musteri["musteri_ismi"], musteri["musteri_telefon"], musteri["musteri_email"]]
+                rezerve_eserleri = list(self.db.musteri_rezerve_eserleri_getir(musteri["_id"]))
+                satin_eserleri   = list(self.db.musteri_satin_eserleri_getir(musteri["_id"]))
+                degerler = [musteri["musteri_ismi"], musteri["musteri_telefon"], musteri["musteri_email"], rezerve_eserleri, satin_eserleri]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo3.setItem(satir, sutun, QTableWidgetItem(str(deger)))
@@ -400,10 +431,15 @@ class Ekran(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        self.butun_listeyi_olustur()
+        self.genislik_kontrol()
 
-    def butun_listeyi_olustur(self):
-        self.listeyi_olustur(self.db.eserleri_getir())
+    def genislik_kontrol(self):
+        self.currentWidth = self.liste.viewport().width()
+        if abs(self.listeWidth - self.currentWidth) >= 100:
+            self.listeWidth = self.currentWidth
+            self.listeyi_olustur()
+       
+
 
 
     def eser_secildi(self, item):

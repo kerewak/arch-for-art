@@ -97,12 +97,17 @@
       </property>
       <item>
        <property name="text">
+        <string>Satılık değil</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
         <string>Satışta</string>
        </property>
       </item>
       <item>
        <property name="text">
-        <string>Satılık değil</string>
+        <string/>
        </property>
       </item>
      </widget>
