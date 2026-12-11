@@ -6,26 +6,26 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1010</width>
-    <height>665</height>
+    <width>1152</width>
+    <height>708</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="verticalLayout_4">
+   <layout class="QVBoxLayout" name="verticalLayout_2">
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
         <string>Arşiv</string>
        </attribute>
-       <layout class="QVBoxLayout" name="verticalLayout_2">
-        <item>
+       <layout class="QGridLayout" name="gridLayout_3">
+        <item row="0" column="0">
          <widget class="QFrame" name="frame">
           <property name="styleSheet">
            <string notr="true">background-color: white; padding-top: 20px</string>
@@ -350,25 +350,96 @@ margin: 0px;
        <attribute name="title">
         <string>Grafik</string>
        </attribute>
-       <widget class="QGraphicsView" name="graphicsView">
+       <widget class="QCalendarWidget" name="calendarWidget">
         <property name="geometry">
          <rect>
-          <x>20</x>
-          <y>40</y>
-          <width>256</width>
-          <height>192</height>
+          <x>438</x>
+          <y>10</y>
+          <width>272</width>
+          <height>163</height>
          </rect>
         </property>
        </widget>
-       <widget class="QGraphicsView" name="graphicsView_2">
+       <widget class="QWidget" name="verticalLayoutWidget">
         <property name="geometry">
          <rect>
-          <x>20</x>
-          <y>250</y>
-          <width>256</width>
-          <height>192</height>
+          <x>10</x>
+          <y>10</y>
+          <width>422</width>
+          <height>511</height>
          </rect>
         </property>
+        <layout class="QVBoxLayout" name="verticalLayout_6">
+         <item>
+          <widget class="QGraphicsView" name="grafikSatis">
+           <property name="minimumSize">
+            <size>
+             <width>420</width>
+             <height>0</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label">
+           <property name="text">
+            <string>Galeri geliri:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_6">
+           <property name="text">
+            <string>Haftanın galeri geliri:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_4">
+           <property name="text">
+            <string>Bugünkü galeri geliri:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QGraphicsView" name="grafikZiyaretci"/>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_5">
+           <property name="text">
+            <string>Tüm zamanlar toplam ziyaretçi:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_2">
+           <property name="text">
+            <string>Haftadaki toplam ziyaretçi:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_3">
+           <property name="text">
+            <string>Bugünkü ziyaretçi:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_3">
+           <item>
+            <widget class="QPushButton" name="pushButton_2">
+             <property name="text">
+              <string>Ziyaretçi ekle</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="lineEdit"/>
+           </item>
+          </layout>
+         </item>
+        </layout>
        </widget>
       </widget>
      </widget>
@@ -412,6 +483,13 @@ margin: 0px;
         </widget>
        </item>
        <item>
+        <widget class="QPushButton" name="pushButton">
+         <property name="text">
+          <string>Ziyaretçi Ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QPushButton" name="btnPaketYukle">
          <property name="text">
           <string>Paket Yükle</string>
@@ -435,7 +513,7 @@ margin: 0px;
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1010</width>
+     <width>1152</width>
      <height>21</height>
     </rect>
    </property>

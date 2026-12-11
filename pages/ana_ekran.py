@@ -11,11 +11,11 @@ from pymongo.errors import PyMongoError
 
 from services.database import Database
 
-
+sshFile = Path(__file__).resolve().parent.parent / "style.qss"
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
 
-
+print(UI_DIR)
 
 def kare_yap(yol, kenar):
     pm = QtGui.QPixmap(yol)
@@ -33,7 +33,7 @@ class Ekran(QMainWindow):
     BOSLUK = 10
     CUBUK_PAYI = 20
 
-    def __init__(self, kullanici_id):
+    def __init__(self): #, kullanici_id
         super().__init__()
         uic.loadUi(UI_DIR / "ekran.ui", self)
         self.liste = self.listEser
@@ -44,13 +44,17 @@ class Ekran(QMainWindow):
         self.sanatci = SanatciOlustur()
         self.eser_odak = None
         self.listeWidth = 0
-        kullanici_ismi = self.db.kullanici_id_ara(kullanici_id)["kullanici_adi"]
+        #kullanici_ismi = self.db.kullanici_id_ara(kullanici_id)["kullanici_adi"]
+        kullanici_ismi = "Kerem"
         self.lblOturum.setText("@"+kullanici_ismi)
 
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
         self.sergi.veri_gonderildi.connect(self.sergi_olustur)
         self.musteri.veri_gonderildi.connect(self.musteri_olustur)
         self.sanatci.veri_gonderildi.connect(self.sanatci_olustur)
+
+        with open(sshFile, "r") as fh:
+            self.setStyleSheet(fh.read())
 
 
         # Listeleme butonları:
@@ -254,6 +258,8 @@ class Ekran(QMainWindow):
             self.db.eser_sat(data)     
             if eser.get("komisyon") is not None:
                 sanatci_kazanci = eser["fiyat"] * eser["komisyon_orani"] / 100
+            elif eser.get("sanatci") is None:
+                sanatci_kazanci = "--"
             else:
                 sanatci = self.db.sanatci_ara(eser["sanatci"])
                 sanatci_kazanci = eser["fiyat"] * sanatci["komisyon_orani"] / 100
@@ -261,6 +267,7 @@ class Ekran(QMainWindow):
             satis_belgesi = {
                 "eser_ismi": eser["eser_ismi"],
                 "tarih":current_time,
+                "musteri":eser["musteri"],
                 "durum":eser["durum"],
                 "tur":eser["tur"],
                 "yil":eser["yil"],
@@ -344,9 +351,9 @@ class Ekran(QMainWindow):
     def satilan_eserleri_yukle(self):
         try:
             eserler = list(self.db.satilan_eserleri_getir())
-            self.tablo2.setColumnCount(10)
+            self.tablo2.setColumnCount(11)
             self.tablo2.setHorizontalHeaderLabels(
-                ["Eser İsmi", "Durum", "Tarih", "Tür", "Yıl", "Sergi", "Sanatçı", "Fiyat", "Sanatçı Kazancı", "Galeri Kazancı", "Açıklama"]
+                ["Eser İsmi", "Durum", "Müşteri", "Tarih", "Tür", "Yıl", "Sergi", "Sanatçı", "Fiyat", "Sanatçı Kazancı", "Galeri Kazancı", "Açıklama"]
             )
             self.tablo2.setRowCount(len(eserler))
             for satir, eser in enumerate(eserler):
@@ -354,7 +361,8 @@ class Ekran(QMainWindow):
                 sanatci = eser["sanatci"]
                 sergi   = self.db.sergi_ara(eser["sergi"])["sergi_ismi"] if sergi is not None else "--"
                 sanatci = self.db.sanatci_ara(eser["sanatci"])["sanatci_ismi"] if sanatci is not None else "--"
-                degerler = [eser["eser_ismi"], eser["durum"], eser["tarih"], eser["tur"], eser["yil"], sergi, sanatci, eser["fiyat"], eser["sanatci_kazanci"], eser["galeri_kazanci"], eser["aciklama"]]
+                musteri = self.db.musteri_ara(eser["musteri"])["musteri_ismi"]
+                degerler = [eser["eser_ismi"], eser["durum"], musteri, eser["tarih"], eser["tur"], eser["yil"], sergi, sanatci, eser["fiyat"], eser["sanatci_kazanci"], eser["galeri_kazanci"], eser["aciklama"]]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
