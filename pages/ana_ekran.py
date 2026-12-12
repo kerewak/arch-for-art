@@ -2,7 +2,7 @@ import sys
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog
+    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter
 )
 from PyQt5.QtGui import QPixmap, QColor
 from pathlib import Path
@@ -21,6 +21,16 @@ IMAGES_DIR = BASE_DIR / "images"
 
 
 print(UI_DIR)
+
+def completer_yap(cmb, placeholder="Ara veya seç..."):
+    completer = cmb.completer()
+    completer.setFilterMode(Qt.MatchContains)
+    completer.setCaseSensitivity(Qt.CaseInsensitive)
+    completer.setCompletionMode(QCompleter.PopupCompletion)
+    cmb.setCurrentIndex(-1)
+    cmb.lineEdit().setPlaceholderText(placeholder)
+
+
 
 def kare_yap(yol, kenar):
     pm = QtGui.QPixmap(yol)
@@ -79,11 +89,11 @@ class Ekran(QMainWindow):
         self.btnSanatciEkle.clicked.connect(lambda: self.pencere_ac(self.sanatci))
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
         self.btnAra.clicked.connect(self.arama_yapildi)
-
+        completer_yap(self.cmbFiltre)
         #self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
         #self.btnPaketIndir.clicked.connect(self.eser_verisi_indir)
 
-        self.eserler1 = self.db.eserleri_getir()
+
         self.listeyi_olustur(self.db.eserleri_getir())
 
         self.eserleri_yukle()
@@ -237,14 +247,21 @@ class Ekran(QMainWindow):
         #self.eser_odak.setStyleSheet("#label {background-color: rgba(0, 0, 0, 150);}")
         data = item.data(Qt.UserRole)
         eser = self.db.eser_bul(data)
-        self.eser_odak = EserOdak(eser["yol"])
+        self.eser_odak = EserOdak(eser["yol"], data)
 
-        self.saydam_yap(self.eser_odak, 0.7, (0, 0, 0, 150))
+
+        self.eser_odak.txtEserIsmi = 0
+        self.eser_odak.txtTur = 0
+        self.eser_odak.txtYil = 0
+        self.eser_odak.txtFiyat = 0
+        self.eser_odak.txtKomisyonOrani = 0
+    
+
         self.hizala(self.eser_odak)
         self.sergileri_yukle(self.eser_odak)
         self.musterileri_yukle(self.eser_odak)
-        self.eser_odak.btnSergi.clicked.connect(lambda: self.sergi_ata(data))
         self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(data))
+        self.eser_odak.btnKaydet.clicked.connect(self.eser_odak.kaydet)
 
         if eser.get("sergi") is not None:
             sergi_ismi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"]
@@ -253,6 +270,8 @@ class Ekran(QMainWindow):
         if eser.get("musteri") is not None:
             musteri_ismi = self.db.musteri_ara(eser["musteri"])["musteri_ismi"]
             self.eser_odak.cmbMusteriler.setCurrentText(musteri_ismi)
+
+    
 
 
         if eser["durum"] == "Satışta": self.eser_odak.btnMusteri.setText("Rezerve Et")
@@ -304,25 +323,7 @@ class Ekran(QMainWindow):
         self.listeyi_olustur(self.db.eserleri_getir())
         self.satilan_eserleri_yukle()
         self.musterileri_listeye_yukle()
-
-
-    def sergi_ata(self, data):
-        id = self.eser_odak.cmbSergiler.currentData()
-        if self.db.eser_bul(data)["sergi"] != id:
-            self.db.esere_sergi_ata(data, id)
-            self.eserleri_yukle()
-            self.listeyi_olustur(self.db.eserleri_getir())
-            self.sergileri_listeye_yukle()
-            return
-        else:
-            return
-
-
-    def saydam_yap(self, w, opacity, rgba) :
-        w.setWindowOpacity(opacity)
-        w.setAttribute(Qt.WA_TranslucentBackground)     # arka plan saydam olur
-        w.setStyleSheet(f"#label{{background-color: rgba{rgba};}}")
-    
+  
 
     def hizala(self, front):
         parent_center = self.frameGeometry().center()
@@ -486,7 +487,6 @@ class Ekran(QMainWindow):
 
 
     def pencere_ac(self, w):
-        self.saydam_yap(w, 0.7, (0, 0, 0, 150))
         self.hizala(w)
         w.show()
         w.raise_()
@@ -570,6 +570,8 @@ class EkleWidget(QWidget):
         self.btnResimEkle.clicked.connect(self.resim_sec)
         self.btnGonder.clicked.connect(self.gonder)
         
+        completer_yap(self.cmbSanatcilar)
+        completer_yap(self.cmbSergiler)
 
     def resim_sec(self):
         yol, _ = QFileDialog.getOpenFileName(
@@ -618,18 +620,38 @@ class EkleWidget(QWidget):
 
 
 class EserOdak(QWidget):
-    def __init__(self, resim, parent=None):
+    def __init__(self, resim, data, parent=None):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "eser_odak.ui", self)
         self.setWindowFlag(Qt.Window)
         print(resim)
 
+        self.data = data
         self.pixmap = QPixmap(str(resim))
         if self.pixmap.isNull():
             return
 
+
+        completer_yap(self.cmbSanatcilar)
+        completer_yap(self.cmbSergiler)
+        completer_yap(self.cmbMusteriler)
+        
         self.lblResim.setAlignment(Qt.AlignCenter)
         self.guncelle_resim()
+
+    def kaydet(self):
+        self.sergi_ata(self.data)
+
+    def sergi_ata(self):
+        id = self.eser_odak.cmbSergiler.currentData()
+        if self.db.eser_bul(self.data)["sergi"] != id:
+            self.db.esere_sergi_ata(self.data, id)
+            self.eserleri_yukle()
+            self.listeyi_olustur(self.db.eserleri_getir())
+            self.sergileri_listeye_yukle()
+            return
+        else:
+            return
 
     def guncelle_resim(self):
         self.lblResim.setPixmap(
@@ -652,6 +674,7 @@ class SergiOlustur(QWidget):
         self.cmbSergiler.addItem("Yeni Sergi", None)
         self.btnKaydet.clicked.connect(self.kaydet)
         self.renkler = {self.btnR1:(0,50,100), self.btnR2:(0,25,60), self.btnR3:(0,30,0), self.btnR4:(21,0,0), self.btnR5:(0,0,10)}
+        completer_yap(self.cmbSergiler)
 
     def kaydet(self):
         self.id = self.cmbSergiler.currentData()
@@ -680,6 +703,7 @@ class MusteriOlustur(QWidget):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "musteri-olustur.ui", self)
         self.cmbMusteriler.addItem("Yeni Müşteri", None)
+        completer_yap(self.cmbMusteriler)
         self.btnKaydet.clicked.connect(self.kaydet)
 
     def kaydet(self):
@@ -699,6 +723,7 @@ class SanatciOlustur(QWidget):
         uic.loadUi(UI_DIR / "sanatci-olustur.ui", self)
         self.cmbSanatcilar.addItem("Yeni Sanatçı", None)
         self.btnKaydet.clicked.connect(self.kaydet)
+        completer_yap(self.cmbSanatcilar)
 
     def kaydet(self):
         self.id = self.cmbSanatcilar.currentData()

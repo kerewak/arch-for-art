@@ -135,6 +135,15 @@ margin: 0px;
                  <height>25</height>
                 </size>
                </property>
+               <property name="styleSheet">
+                <string notr="true">margin:0px;padding:0px;</string>
+               </property>
+               <property name="editable">
+                <bool>true</bool>
+               </property>
+               <property name="insertPolicy">
+                <enum>QComboBox::NoInsert</enum>
+               </property>
               </widget>
              </item>
              <item>

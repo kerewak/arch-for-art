@@ -6,60 +6,90 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>533</width>
-    <height>387</height>
+    <width>514</width>
+    <height>236</height>
    </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>514</width>
+    <height>236</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>514</width>
+    <height>236</height>
+   </size>
   </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
-    <layout class="QFormLayout" name="formLayout">
-     <property name="formAlignment">
-      <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-     </property>
-     <item row="1" column="0">
-      <widget class="QLabel" name="lblMusteriAdi">
+    <layout class="QVBoxLayout" name="verticalLayout">
+     <item>
+      <layout class="QFormLayout" name="formLayout">
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="label">
+         <property name="text">
+          <string>Müşteri:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="cmbMusteriler">
+         <property name="editable">
+          <bool>true</bool>
+         </property>
+         <property name="insertPolicy">
+          <enum>QComboBox::NoInsert</enum>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblMusteriAdi">
+         <property name="text">
+          <string>Müşteri adı: </string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="txtMusteriAdi"/>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblTelefon">
+         <property name="text">
+          <string>Telefon: </string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="txtTelefon"/>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="lblEmail">
+         <property name="text">
+          <string>Email: </string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QLineEdit" name="txtEmail"/>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnKaydet">
        <property name="text">
-        <string>Müşteri adı: </string>
+        <string>Kaydet</string>
        </property>
       </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QLineEdit" name="txtMusteriAdi"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="lblTelefon">
-       <property name="text">
-        <string>Telefon: </string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QLineEdit" name="txtTelefon"/>
-     </item>
-     <item row="3" column="0">
-      <widget class="QLabel" name="lblEmail">
-       <property name="text">
-        <string>Email: </string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="1">
-      <widget class="QLineEdit" name="txtEmail"/>
-     </item>
-     <item row="0" column="0" colspan="2">
-      <widget class="QComboBox" name="cmbMusteriler"/>
      </item>
     </layout>
-   </item>
-   <item>
-    <widget class="QPushButton" name="btnKaydet">
-     <property name="text">
-      <string>Kaydet</string>
-     </property>
-    </widget>
    </item>
   </layout>
  </widget>
