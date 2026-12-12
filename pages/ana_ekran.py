@@ -85,6 +85,8 @@ class Ekran(QMainWindow):
         self.sanatcilari_listeye_yukle()
         self.musterileri_listeye_yukle()
         self.sergileri_listeye_yukle()
+        self.satilan_eserleri_yukle()
+        self.ziyaretleri_listeye_yukle()
 
         self.display(0)
         self.sergileri_yukle(self.sergi)
@@ -92,13 +94,26 @@ class Ekran(QMainWindow):
         self.sanatcilari_yukle(self.sanatci)
         self.sanatcilari_yukle(self.ekle)
         self.musterileri_yukle(self.musteri)
-        self.satilan_eserleri_yukle()
+
+        self.btnZiyaret.clicked.connect(self.ziyaret_olustur)
 
 
     #liste display
     def display(self, i):
         self.stack.setCurrentIndex(i)
-    
+
+
+    def ziyaret_olustur(self):
+        ziyaretci_sayisi = int(self.txtZiyaret.text())
+        current_time     = QDateTime.currentDateTime().toString("dd.MM.yyyy")
+        if self.db.ziyaret_ara(current_time) is None:
+            ziyaret = {
+                "ziyaretci_sayisi":ziyaretci_sayisi,
+                "tarih":current_time
+            }
+            self.db.ziyaretci_ekle(ziyaret)
+            self.ziyaretleri_listeye_yukle()
+        else: QMessageBox.warning(self, "Hata", "Bugünün ziyareti zaten eklendi.")
 
     def sanatci_olustur(self, id, isim, telefon, email, komisyon_orani):
         degerler = {
@@ -445,6 +460,25 @@ class Ekran(QMainWindow):
 
                 self.tablo6.item(satir, 0).setData(Qt.UserRole, sergi["_id"])
             self.tablo6.resizeColumnsToContents()
+        except PyMongoError as hata:
+            QMessageBox.warning(self, "Hata", str(hata))
+
+    def ziyaretleri_listeye_yukle(self):
+
+        try:
+            ziyaretler = list(self.db.ziyaretleri_getir())
+            self.tablo3.setColumnCount(2)
+            self.tablo3.setHorizontalHeaderLabels(
+                ["Tarih", "Ziyaretci Sayisi"],
+            )
+            self.tablo3.setRowCount(len(ziyaretler))
+            for satir, ziyaret in enumerate(ziyaretler):
+                degerler = [ziyaret["ziyaretci_sayisi"], ziyaret["tarih"]]
+                for sutun, deger in enumerate(degerler):
+                    self.tablo3.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+
+                self.tablo3.item(satir, 0).setData(Qt.UserRole, ziyaret["_id"])
+            self.tablo3.resizeColumnsToContents()
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 

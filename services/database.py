@@ -41,6 +41,15 @@ class Database:
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
 
+    def ziyaretleri_getir(self):
+        return self.db.ziyaretciler.find()
+
+    def ziyaret_ara(self, tarih):
+        return self.db.ziyaretciler.find_one({"tarih":tarih})
+
+    def ziyaretci_ekle(self, ziyaret):
+        self.db.ziyaretciler.insert_one(ziyaret)
+
 
     def kullanicilari_getir(self):
         return self.db.kullanicilar.find()
@@ -59,9 +68,6 @@ class Database:
 
     def satilan_eserleri_getir(self):
         return self.satilan_eserler.find()
-
-    def ziyaretci_ekle(self):
-        pass
 
 
     def sanatci_ekle(self, sanatci):

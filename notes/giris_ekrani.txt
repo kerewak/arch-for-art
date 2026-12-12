@@ -1,7 +1,0 @@
-lblBaslik
-
-lblKullanici, txtKullanici
-lblParola   , txtParola
-btnGiris    , lblDurum
-
-txtKullanici, txtParola: min height: 26px

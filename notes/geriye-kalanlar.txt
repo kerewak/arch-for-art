@@ -1,0 +1,15 @@
+*Arama çubuğu iyileştirilecek.
+*Sergiye göre filtreleme özelliği gelecek.
+*Eser yüklerken home dizinine yönlendirsin seçilen eser images klasörüne depolansın.
+
+*Matplotlible grafikler yapılacak.
+
+*Eser ekranının tasarımı,
+*Eser detay ekranının, ekleme ekranlarının tasarımı.
+*Listelerin tasarımı,
+*Grafiklerin tasarımı,
+*Butonların tasarımı,
+*Font,
+*Yazıların tasarımı,
+*Uygulama simgesi.
+
