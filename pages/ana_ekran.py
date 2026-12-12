@@ -6,6 +6,8 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QPixmap, QColor
 from pathlib import Path
+import shutil
+import uuid
 
 from pymongo.errors import PyMongoError
 
@@ -14,6 +16,9 @@ from services.database import Database
 sshFile = Path(__file__).resolve().parent.parent / "style.qss"
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
+BASE_DIR = Path(__file__).resolve().parent.parent
+IMAGES_DIR = BASE_DIR / "images"
+
 
 print(UI_DIR)
 
@@ -73,7 +78,7 @@ class Ekran(QMainWindow):
         self.btnMusteriEkle.clicked.connect(lambda: self.pencere_ac(self.musteri))
         self.btnSanatciEkle.clicked.connect(lambda: self.pencere_ac(self.sanatci))
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
-        self.txtAra.textChanged.connect(self.arama_yapildi)
+        self.btnAra.clicked.connect(self.arama_yapildi)
 
         #self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
         #self.btnPaketIndir.clicked.connect(self.eser_verisi_indir)
@@ -203,10 +208,7 @@ class Ekran(QMainWindow):
 
     def arama_yapildi(self):
         sorgu = self.txtAra.text()
-        self.eserler1 = self.db.eser_ara(sorgu)
-        self.listeyi_olustur(self.db.eserleri_getir())
-
-
+        self.listeyi_olustur(self.db.eser_ara(sorgu))
 
 
     def eser_kaydet(self, yol, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama):
@@ -514,7 +516,7 @@ class Ekran(QMainWindow):
         for eser in eserler:
             self.listeye_ekle(eser)
 
- 
+    
 
     def listeye_ekle(self, eser):
         yol        = eser["yol"]
@@ -572,11 +574,20 @@ class EkleWidget(QWidget):
     def resim_sec(self):
         yol, _ = QFileDialog.getOpenFileName(
             self,
-            "Resim Seç", "",
+            "Resim Seç",
+            str(Path.home()),
             "Resimler (*.png *.jpg *.jpeg *.bmp)")
         if yol: 
             self.resim_yolu = yol
 
+
+    def resmi_kopyala(self, kaynak_yol):
+        kaynak = Path(kaynak_yol)
+        yeni_ad = f"{uuid.uuid4().hex}{kaynak.suffix.lower()}"
+        hedef = IMAGES_DIR / yeni_ad
+        shutil.copy2(kaynak, hedef)
+        return str(hedef)
+    
            
     def gonder(self):
         eser_ismi = self.txtEserIsmi.text()
@@ -597,8 +608,10 @@ class EkleWidget(QWidget):
 
         aciklama = self.txtAciklama.text()
 
+        hedef = self.resmi_kopyala(self.resim_yolu)
+
         if eser_ismi and self.resim_yolu:
-            self.veri_gonderildi.emit(self.resim_yolu, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama)
+            self.veri_gonderildi.emit(hedef, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama)
             self.resim_yolu = ""
             self.close()
 

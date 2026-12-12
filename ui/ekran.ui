@@ -18,7 +18,7 @@
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>2</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
@@ -90,6 +90,28 @@ margin: 0px;
                </property>
                <property name="frame">
                 <bool>false</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnAra">
+               <property name="minimumSize">
+                <size>
+                 <width>25</width>
+                 <height>25</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>25</width>
+                 <height>25</height>
+                </size>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">margin:0px; padding:0px;</string>
+               </property>
+               <property name="text">
+                <string>a</string>
                </property>
               </widget>
              </item>
@@ -229,7 +251,7 @@ margin: 0px;
            <item>
             <widget class="QStackedWidget" name="stack">
              <property name="currentIndex">
-              <number>1</number>
+              <number>2</number>
              </property>
              <widget class="QWidget" name="page1">
               <widget class="QTableWidget" name="tablo">

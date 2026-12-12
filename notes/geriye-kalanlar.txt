@@ -1,6 +1,6 @@
-*Arama çubuğu iyileştirilecek.
+*Arama çubuğu iyileştirilecek. (Yapıldı)
 *Sergiye göre filtreleme özelliği gelecek.
-*Eser yüklerken home dizinine yönlendirsin seçilen eser images klasörüne depolansın.
+*Eser yüklerken home dizinine yönlendirsin seçilen eser images klasörüne depolansın. (Yapıldı)
 
 *Matplotlible grafikler yapılacak.
 
@@ -13,3 +13,5 @@
 *Yazıların tasarımı,
 *Uygulama simgesi.
 
+
+Eser silinirken images klasöründeki resmi de silinecek.
