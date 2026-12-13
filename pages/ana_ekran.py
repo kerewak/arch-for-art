@@ -5,6 +5,12 @@ from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter
 )
 from PyQt5.QtGui import QPixmap, QColor
+
+import matplotlib
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as  FigureCanvas
+
+import numpy as np
 from pathlib import Path
 import shutil
 import uuid
@@ -111,6 +117,7 @@ class Ekran(QMainWindow):
         self.musterileri_yukle(self.musteri)
 
         self.btnZiyaret.clicked.connect(self.ziyaret_olustur)
+        self.grafik_yukle()
 
 
     #liste display
@@ -148,6 +155,13 @@ class Ekran(QMainWindow):
         self.sanatcilari_listeye_yukle()
 
         self.sanatci.hide()
+
+
+    def grafik_yukle(self):
+        canvas = Canvas()
+        canvas2 = Canvas()
+        self.grafikSatis.layout().addWidget(canvas)
+        self.grafikZiyaret.layout().addWidget(canvas2)
 
 
     def sanatcilari_yukle(self, w):
@@ -695,6 +709,9 @@ class SergiOlustur(QWidget):
         # Onay iste, onaylarsa sergisi o olan eserler o sergiden çıkarılacak ve sergide hiç eser kalmayacak.
         pass
 
+    def satis_grafigi_olustur(self):
+        pass
+
 
 class MusteriOlustur(QWidget):
     veri_gonderildi = pyqtSignal(object, str, str, str)
@@ -736,6 +753,21 @@ class SanatciOlustur(QWidget):
 
         # Kontroller eklenecek.
 
+class Canvas(FigureCanvas):
+    def __init__(self, parent=None):
+        fig, self.ax = plt.subplots(figsize=(5, 4), dpi=200)
+        super().__init__(fig)
+        """
+        Matplotlib Script
+        """
+        t = np.arange(0.0, 2.0, 0.01)
+        s = 1 + np.sin(2 * np.pi * t)
+
+        self.ax.plot(t, s)
+        
+        self.ax.set(xlabel='time(s)', ylabel='voltage(mV)',
+               title = '')
+        self.ax.grid()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
