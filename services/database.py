@@ -1,5 +1,5 @@
 from pymongo import MongoClient
-
+from datetime import datetime, timedelta
 URI = "mongodb+srv://keremakdeniz78_db_user:2HceRvfRcr9YUc5B@cluster0.vzuvesr.mongodb.net/"
 
 
@@ -40,6 +40,20 @@ class Database:
 
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
+
+
+    def son_15_gun_satis(self):
+        baslangic = datetime.now() - timedelta(days=14)
+        baslangic = baslangic.replace(hour=0, minute=0, second=0, microsecond=0)
+        sonuc = self.satilan_eserler.aggregate([
+            {"$match":{"tarih": {"$gte":baslangic}}},
+            {"$group":{
+                "_id":{"$dateToString": {"format": "%Y-%m-%d", "date": "$tarih"}},
+                "adet": {"$sum":1}
+            }},
+            {"$sort": {"_id": 1}}
+        ])
+        return {d["_id"]: d["adet"] for d in sonuc}
 
     def ziyaretleri_getir(self):
         return self.db.ziyaretciler.find()
@@ -154,7 +168,7 @@ class Database:
     def musteri_rezerve_eserleri_getir(self, musteri_id):
         return [e.get("eser_ismi") for e in self.eserler.find({"musteri":musteri_id, "durum":"Rezerve"}, {"eser_ismi":1, "_id":0})]       
     def musteri_satin_eserleri_getir(self, musteri_id):
-        return [e.get("eser_ismi") for e in self.eserler.find({"musteri":musteri_id, "durum":"Satildi"}, {"eser_ismi":1, "_id":0})]
+        return [e.get("eser_ismi") for e in self.satilan_eserler.find({"musteri":musteri_id, "durum":"Satıldı"}, {"eser_ismi":1, "_id":0})]
 
 
     def sanatci_eserleri_getir(self, sanatci_id):

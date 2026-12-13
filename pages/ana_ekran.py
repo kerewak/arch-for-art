@@ -1,4 +1,5 @@
 import sys
+from datetime import datetime, timedelta
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
@@ -6,7 +7,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QPixmap, QColor
 
-import matplotlib
+from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as  FigureCanvas
 
@@ -117,7 +118,7 @@ class Ekran(QMainWindow):
         self.musterileri_yukle(self.musteri)
 
         self.btnZiyaret.clicked.connect(self.ziyaret_olustur)
-        self.grafik_yukle()
+        self.satis_grafik_yukle()
 
 
     #liste display
@@ -157,11 +158,24 @@ class Ekran(QMainWindow):
         self.sanatci.hide()
 
 
-    def grafik_yukle(self):
-        canvas = Canvas()
-        canvas2 = Canvas()
-        self.grafikSatis.layout().addWidget(canvas)
-        self.grafikZiyaret.layout().addWidget(canvas2)
+    def grafik_verisi(self):
+        veri = self.db.son_15_gun_satis()
+        gunler = [(datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d")
+                   for i in range(14, -1, -1)]
+        etiketler = [g[5:] for g in gunler]
+        degerler = [veri.get(g, 0) for g in gunler]
+        return etiketler, degerler
+
+
+    def satis_grafik_yukle(self):
+        self.canvas = Canvas()
+        self.grafikSatis.layout().addWidget(self.canvas)
+        self.grafik_guncelle()
+
+    def grafik_guncelle(self):
+        etiketler, degerler = self.grafik_verisi()
+        self.canvas.ciz(etiketler, degerler)
+
 
 
     def sanatcilari_yukle(self, w):
@@ -304,21 +318,22 @@ class Ekran(QMainWindow):
                 self.eser_odak.btnMusteri.setText("Sat")
 
         if eser["durum"] == "Rezerve":
-            current_time = QDateTime.currentDateTime().toString("dd.MM.yyyy HH:mm")
+            current_time = datetime.now()
             self.db.eser_sat(data)     
             if eser.get("komisyon") is not None:
                 sanatci_kazanci = eser["fiyat"] * eser["komisyon_orani"] / 100
-            elif eser.get("sanatci") is None:
-                sanatci_kazanci = "--"
-            else:
+            elif eser.get("sanatci") is not None:
                 sanatci = self.db.sanatci_ara(eser["sanatci"])
                 sanatci_kazanci = eser["fiyat"] * sanatci["komisyon_orani"] / 100
-            galeri_kazanci = eser["fiyat"] - sanatci_kazanci
+            else:
+                sanatci_kazanci = "--"
+
+            galeri_kazanci = eser["fiyat"] if sanatci_kazanci == "--" else eser ["fiyat"] - sanatci_kazanci
             satis_belgesi = {
                 "eser_ismi": eser["eser_ismi"],
                 "tarih":current_time,
                 "musteri":eser["musteri"],
-                "durum":eser["durum"],
+                "durum":"Satıldı",
                 "tur":eser["tur"],
                 "yil":eser["yil"],
                 "sergi":eser["sergi"],
@@ -330,6 +345,7 @@ class Ekran(QMainWindow):
 
             }
             self.db.satilan_eser_ekle(satis_belgesi)
+            self.satis_grafik_yukle()
             self.db.eser_sil(data)
             self.eser_odak.hide()
 
@@ -394,7 +410,7 @@ class Ekran(QMainWindow):
                 sergi   = self.db.sergi_ara(eser["sergi"])["sergi_ismi"] if sergi is not None else "--"
                 sanatci = self.db.sanatci_ara(eser["sanatci"])["sanatci_ismi"] if sanatci is not None else "--"
                 musteri = self.db.musteri_ara(eser["musteri"])["musteri_ismi"]
-                degerler = [eser["eser_ismi"], eser["durum"], musteri, eser["tarih"], eser["tur"], eser["yil"], sergi, sanatci, eser["fiyat"], eser["sanatci_kazanci"], eser["galeri_kazanci"], eser["aciklama"]]
+                degerler = [eser["eser_ismi"], eser["durum"], musteri, eser["tarih"].strftime("%d.%m.%Y %H:%M"), eser["tur"], eser["yil"], sergi, sanatci, eser["fiyat"], eser["sanatci_kazanci"], eser["galeri_kazanci"], eser["aciklama"]]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
@@ -755,19 +771,19 @@ class SanatciOlustur(QWidget):
 
 class Canvas(FigureCanvas):
     def __init__(self, parent=None):
-        fig, self.ax = plt.subplots(figsize=(5, 4), dpi=200)
+        fig = Figure(figsize=(6, 4), dpi=100)
+        self.ax = fig.add_subplot(111)
         super().__init__(fig)
-        """
-        Matplotlib Script
-        """
-        t = np.arange(0.0, 2.0, 0.01)
-        s = 1 + np.sin(2 * np.pi * t)
 
-        self.ax.plot(t, s)
-        
-        self.ax.set(xlabel='time(s)', ylabel='voltage(mV)',
-               title = '')
-        self.ax.grid()
+    def ciz(self, etiketler, degerler):
+        self.ax.clear()
+        self.cubuklar = self.ax.bar(etiketler, degerler, color = "#d4af37")
+        self.ax.set_title("Son 15 Gün Satış Sayısı")
+        self.ax.set_ylabel("Satış")
+        self.ax.tick_params(axis="x", rotation=45)
+        self.ax.yaxis.get_major_locator().set_params(integer=True)
+        self.figure.tight_layout()
+        self.draw()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
