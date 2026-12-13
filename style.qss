@@ -1,0 +1,41 @@
+QMainWindow{
+    background-color: #10171c;
+    color: white;
+}
+
+QTabWidget::tab-bar {background-color: red;}
+QTabWidget::pane{
+	border: 1px solid #161e2b;
+	background: #1a232a;
+
+}
+QTabBar::tab{
+	background-color:qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #1a232a, stop:1 rgba(22 ,30 ,43, 255));
+	border:1px solid #161e2b;
+	border-bottom: 10px;
+	border-top-left-radius: 3px;
+	border-top-right-radius:5px;
+    font: 12px;
+	color: white;
+	padding: 6px 40px;
+}
+
+QFrame#frame, QListWidget#listEser{
+    background-color:#252f38;
+}
+
+
+
+QListWidget#listEser{
+    margin: 20px 225px;
+    font: 14px;
+    color: white;
+}
+
+
+
+QLabel#lblOturum {
+    font: 16px;
+    color: white;
+}
+

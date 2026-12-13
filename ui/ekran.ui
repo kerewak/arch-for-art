@@ -13,15 +13,18 @@
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true"/>
+  </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_2">
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="styleSheet">
-       <string notr="true"/>
+       <string notr="true">padding: 10px 30px;</string>
       </property>
       <property name="currentIndex">
-       <number>2</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
@@ -31,7 +34,7 @@
         <item row="0" column="0">
          <widget class="QFrame" name="frame">
           <property name="styleSheet">
-           <string notr="true">background-color: white; padding-top: 20px</string>
+           <string notr="true"/>
           </property>
           <property name="frameShape">
            <enum>QFrame::StyledPanel</enum>
@@ -167,7 +170,7 @@ margin: 0px;
            <item>
             <widget class="QListWidget" name="listEser">
              <property name="styleSheet">
-              <string notr="true">padding: 50px 150px;</string>
+              <string notr="true"/>
              </property>
              <property name="frameShape">
               <enum>QFrame::NoFrame</enum>
@@ -504,7 +507,7 @@ margin: 0px;
      </widget>
     </item>
     <item>
-     <widget class="QWidget" name="widget" native="true">
+     <widget class="QWidget" name="widgetButonlar" native="true">
       <layout class="QHBoxLayout" name="horizontalLayout">
        <item>
         <widget class="QLabel" name="lblOturum">
