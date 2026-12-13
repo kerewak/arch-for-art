@@ -7,6 +7,7 @@ QTabWidget::tab-bar {background-color: red;}
 QTabWidget::pane{
 	border: 1px solid #161e2b;
 	background: #1a232a;
+    padding: 15px 40px;
 
 }
 QTabBar::tab{
@@ -32,6 +33,12 @@ QListWidget#listEser{
     color: white;
 }
 
+#tablo, #tablo2, #tablo4, #tablo5, #tablo6 {
+}
+
+
+#tablo3 {
+}
 
 
 QLabel#lblOturum {
@@ -39,3 +46,6 @@ QLabel#lblOturum {
     color: white;
 }
 
+#frame2 {
+    padding: 0px;
+}

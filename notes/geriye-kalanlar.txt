@@ -2,7 +2,8 @@
 *Sergiye göre filtreleme özelliği gelecek.
 *Eser yüklerken home dizinine yönlendirsin seçilen eser images klasörüne depolansın. (Yapıldı)
 
-*Matplotlible grafikler yapılacak.
+*Matplotlible grafikler yapılacak. (Yarısı yapıldı)
+*Satın alınan eser ve sanatçının eserlerinin sığmamasına çözüm bulunacak.
 
 *Eser ekranının tasarımı,
 *Eser detay ekranının, ekleme ekranlarının tasarımı.

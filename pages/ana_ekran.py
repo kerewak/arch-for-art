@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter
+    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView
 )
 from PyQt5.QtGui import QPixmap, QColor
 
@@ -78,6 +78,7 @@ class Ekran(QMainWindow):
         with open(sshFile, "r") as fh:
             self.setStyleSheet(fh.read())
 
+        self.tablo_stretch(self.tablo, self.tablo2, self.tablo3, self.tablo4, self.tablo5, self.tablo6)
 
         # Listeleme butonları:
         self.secili_liste = None # en son hangisi seçilmişse bir veri değişikliğinde onu tekrar çağırayım ki hazır olarak güncellenmiş hali gözüksün.
@@ -125,7 +126,9 @@ class Ekran(QMainWindow):
     def display(self, i):
         self.stack.setCurrentIndex(i)
 
-
+    def tablo_stretch(self, *tablolar):
+        for tablo in tablolar:
+            tablo.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
     def ziyaret_olustur(self):
         ziyaretci_sayisi = int(self.txtZiyaret.text())
         current_time     = QDateTime.currentDateTime().toString("dd.MM.yyyy")
@@ -382,6 +385,7 @@ class Ekran(QMainWindow):
 
                 self.tablo.item(satir, 0).setData(Qt.UserRole, eser["_id"])
             self.tablo.resizeColumnsToContents()
+            self.tablo_stretch(self.tablo)
          
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
@@ -417,7 +421,7 @@ class Ekran(QMainWindow):
 
                 self.tablo2.item(satir, 0).setData(Qt.UserRole, eser["_id"])
             self.tablo2.resizeColumnsToContents()
-         
+            self.tablo_stretch(self.tablo2)
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -451,6 +455,7 @@ class Ekran(QMainWindow):
         
                 self.tablo4.item(satir, 0).setData(Qt.UserRole, sanatci["_id"])
             self.tablo4.resizeColumnsToContents()
+            self.tablo_stretch(self.tablo4)
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
@@ -473,9 +478,10 @@ class Ekran(QMainWindow):
 
                 self.tablo5.item(satir, 0).setData(Qt.UserRole, musteri["_id"])
             self.tablo5.resizeColumnsToContents()
+            self.tablo_stretch(self.tablo5)
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
-
+    
 
     def sergileri_listeye_yukle(self):
         try:
@@ -493,8 +499,10 @@ class Ekran(QMainWindow):
 
                 self.tablo6.item(satir, 0).setData(Qt.UserRole, sergi["_id"])
             self.tablo6.resizeColumnsToContents()
+            self.tablo_stretch(self.tablo6)
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
+
 
     def ziyaretleri_listeye_yukle(self):
 
@@ -512,6 +520,7 @@ class Ekran(QMainWindow):
 
                 self.tablo3.item(satir, 0).setData(Qt.UserRole, ziyaret["_id"])
             self.tablo3.resizeColumnsToContents()
+            self.tablo_stretch(self.tablo3)
         except PyMongoError as hata:
             QMessageBox.warning(self, "Hata", str(hata))
 
