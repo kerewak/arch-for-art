@@ -5,20 +5,25 @@ QMainWindow{
 
 QTabWidget::tab-bar {background-color: red;}
 QTabWidget::pane{
-	border: 1px solid #161e2b;
+	border: none;
 	background: #1a232a;
     padding: 15px 40px;
 
 }
 QTabBar::tab{
 	background-color:qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #1a232a, stop:1 rgba(22 ,30 ,43, 255));
-	border:1px solid #161e2b;
-	border-bottom: 10px;
+	border:1px solid #10171c;
+	border-bottom: 0px;
 	border-top-left-radius: 3px;
 	border-top-right-radius:5px;
     font: 12px;
 	color: white;
-	padding: 6px 40px;
+	padding: 6px 50px;
+}
+
+QTabBar::tab:selected {
+    background-color: #1a232a;
+    margin: -1px;
 }
 
 QFrame#frame, QListWidget#listEser{

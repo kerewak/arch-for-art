@@ -786,12 +786,17 @@ class Canvas(FigureCanvas):
 
     def ciz(self, etiketler, degerler):
         self.ax.clear()
-        self.cubuklar = self.ax.bar(etiketler, degerler, color = "#d4af37")
-        self.ax.set_title("Son 15 Gün Satış Sayısı")
-        self.ax.set_ylabel("Satış")
-        self.ax.tick_params(axis="x", rotation=45)
+        self.cubuklar = self.ax.bar(etiketler, degerler, color = "#d6ede9")
+        self.ax.set_title("Son 15 Gün Satış Sayısı", color="#fff")
+        self.ax.set_ylabel("Satış", color="#fff")
+        self.ax.tick_params(axis="both", colors="#fff")
         self.ax.yaxis.get_major_locator().set_params(integer=True)
         self.figure.tight_layout()
+
+        self.figure.set_facecolor("#1a232a")
+        self.ax.set_facecolor("#1a232a")
+        for spine in self.ax.spines.values():
+            spine.set_color("#e0f2ef")
         self.draw()
 
 if __name__ == "__main__":
