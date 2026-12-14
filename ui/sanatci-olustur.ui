@@ -25,6 +25,33 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget{
+    background-color: #1a232a;
+    color: white;
+}
+
+
+QLineEdit{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+
+QComboBox{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+QPushButton {
+    padding: 5px 10px;
+}
+
+#btnKaydet {
+    padding-top: 10px;
+	padding-bottom: 10px
+}</string>
+  </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
     <layout class="QVBoxLayout" name="verticalLayout">

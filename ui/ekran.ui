@@ -24,7 +24,7 @@
        <string notr="true"/>
       </property>
       <property name="currentIndex">
-       <number>2</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
@@ -53,6 +53,12 @@
             <layout class="QHBoxLayout" name="layoutArama">
              <property name="spacing">
               <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>30</number>
+             </property>
+             <property name="bottomMargin">
+              <number>20</number>
              </property>
              <item>
               <spacer name="horizontalSpacer_2">
@@ -88,14 +94,16 @@
                 </size>
                </property>
                <property name="styleSheet">
-                <string notr="true">background-color: gray;
-
-padding: 0px;
+                <string notr="true">background-color: white;
+padding: 0px 0px 0px 10px;
 margin: 0px;
 </string>
                </property>
                <property name="frame">
                 <bool>false</bool>
+               </property>
+               <property name="placeholderText">
+                <string>Arama yap.</string>
                </property>
               </widget>
              </item>
@@ -269,7 +277,7 @@ margin: 0px;
            <item>
             <widget class="QStackedWidget" name="stack">
              <property name="currentIndex">
-              <number>1</number>
+              <number>5</number>
              </property>
              <widget class="QWidget" name="page1">
               <layout class="QVBoxLayout" name="verticalLayout_10">
@@ -629,7 +637,7 @@ margin: 0px;
        </attribute>
        <layout class="QVBoxLayout" name="verticalLayout_7">
         <item>
-         <widget class="QFrame" name="frame_3">
+         <widget class="QFrame" name="frame_grafik">
           <property name="styleSheet">
            <string notr="true">padding: 25px 80px;</string>
           </property>
@@ -716,13 +724,6 @@ margin: 0px;
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="btnMusteriEkle">
-         <property name="text">
-          <string>Müşteri Ekle</string>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QPushButton" name="btnSanatciEkle">
          <property name="text">
           <string>Sanatçı Ekle</string>
@@ -730,23 +731,23 @@ margin: 0px;
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="btnZiyaret">
+        <widget class="QPushButton" name="btnMusteriEkle">
+         <property name="text">
+          <string>Müşteri Ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnZiyaretciEkle">
          <property name="text">
           <string>Ziyaretçi Ekle</string>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="btnPaketYukle">
+        <widget class="QPushButton" name="btnAyarlar">
          <property name="text">
-          <string>Paket Yükle</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="btnPaketIndir">
-         <property name="text">
-          <string>Paket İndir</string>
+          <string>Ayarlar</string>
          </property>
         </widget>
        </item>

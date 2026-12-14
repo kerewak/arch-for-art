@@ -3,7 +3,6 @@ QMainWindow{
     color: white;
 }
 
-QTabWidget::tab-bar {background-color: red;}
 QTabWidget::pane{
 	border: none;
 	background: #1a232a;
@@ -24,13 +23,18 @@ QTabBar::tab{
 QTabBar::tab:selected {
     background-color: #1a232a;
     margin: -1px;
+    padding: 5px 50px 7px 50px
 }
 
-QFrame#frame, QListWidget#listEser{
+QFrame#frame, QListWidget#listEser, #page1, #page2, #page3, #page4, #page5, #page6{
     background-color:#252f38;
 }
 
-
+#btnEserEkle, #btnMusteriEkle, #btnSanatciEkle, #btnSergiEkle, #btnZiyaretciEkle, #btnAyarlar {
+    background-color: #1a232a;
+    color: white;
+    padding: 10px 10px;
+}
 
 QListWidget#listEser{
     margin: 20px 225px;

@@ -118,7 +118,7 @@ class Ekran(QMainWindow):
         self.sanatcilari_yukle(self.ekle)
         self.musterileri_yukle(self.musteri)
 
-        self.btnZiyaret.clicked.connect(self.ziyaret_olustur)
+        self.btnZiyaretciEkle.clicked.connect(self.ziyaret_olustur)
         self.satis_grafik_yukle()
         self.ziyaret_grafik_yukle()
 

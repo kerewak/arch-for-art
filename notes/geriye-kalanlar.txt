@@ -16,3 +16,10 @@
 
 
 Eser silinirken images klasöründeki resmi de silinecek.
+
+
+
+
+ekran-eser-olustur: durum satışta olmadığı sürece fiyat line editi non-enabled olacak
+
+sergi-olustur: eser seçili değilse eseri boşalt butonu non-enabled

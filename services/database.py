@@ -69,26 +69,26 @@ class Database:
         return {d["_id"]: d["adet"] for d in sonuc}
 
     def ziyaretleri_getir(self):
-        return self.db.ziyaretciler.find()
+        return self.ziyaretciler.find()
 
     def ziyaret_ara(self, tarih):
-        return self.db.ziyaretciler.find_one({"tarih":tarih})
+        return self.ziyaretciler.find_one({"tarih":tarih})
 
     def ziyaretci_ekle(self, ziyaret):
-        self.db.ziyaretciler.insert_one(ziyaret)
+        self.ziyaretciler.insert_one(ziyaret)
 
 
     def kullanicilari_getir(self):
-        return self.db.kullanicilar.find()
+        return self.kullanicilar.find()
 
     def kullanici_ekle(self, kullanici):
-        self.db.kullanicilar.insert_one(kullanici)
+        self.kullanicilar.insert_one(kullanici)
 
     def kullanici_ara(self, kullanici_adi, parola):
-        return self.db.kullanicilar.find_one({"kullanici_adi":kullanici_adi, "parola":parola})
+        return self.kullanicilar.find_one({"kullanici_adi":kullanici_adi, "parola":parola})
 
     def kullanici_id_ara(self, kullanici_id):
-        return self.db.kullanicilar.find_one({"_id":kullanici_id})
+        return self.kullanicilar.find_one({"_id":kullanici_id})
 
     def satilan_eser_ekle(self, satis_belgesi):
         self.satilan_eserler.insert_one(satis_belgesi)

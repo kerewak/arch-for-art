@@ -1,0 +1,14 @@
+QWidget{
+    background-color: #1a232a;
+    color: white;
+}
+
+QLineEdit{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+
+QPushButton {
+    padding: 5px 10px;
+}

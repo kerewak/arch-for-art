@@ -7,31 +7,63 @@
     <x>0</x>
     <y>0</y>
     <width>482</width>
-    <height>407</height>
+    <height>418</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>482</width>
-    <height>407</height>
+    <height>418</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
     <width>482</width>
-    <height>407</height>
+    <height>418</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>Form</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget{
+    background-color: #1a232a;
+    color: white;
+}
+
+QLineEdit{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+QPushButton {
+    padding-top: 5px;
+	padding-bottom: 5px
+}
+
+QComboBox{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+#btnGonder {
+    padding-top: 10px;
+	padding-bottom: 10px
+}</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
     <layout class="QVBoxLayout" name="verticalLayout">
      <item>
       <layout class="QFormLayout" name="formLayout">
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+       </property>
+       <property name="verticalSpacing">
+        <number>6</number>
+       </property>
        <item row="1" column="0">
-        <widget class="QLabel" name="label_3">
+        <widget class="QLabel" name="lblEserIsmi">
          <property name="text">
           <string>Eser ismi:</string>
          </property>
@@ -48,7 +80,7 @@
         </widget>
        </item>
        <item row="2" column="0">
-        <widget class="QLabel" name="label_4">
+        <widget class="QLabel" name="lblYil">
          <property name="text">
           <string>Yıl:</string>
          </property>
@@ -65,7 +97,7 @@
         </widget>
        </item>
        <item row="4" column="0">
-        <widget class="QLabel" name="label_5">
+        <widget class="QLabel" name="lblSergi">
          <property name="text">
           <string>*Sergi:</string>
          </property>
@@ -85,7 +117,7 @@
         </widget>
        </item>
        <item row="5" column="0">
-        <widget class="QLabel" name="label_6">
+        <widget class="QLabel" name="lblSanatci">
          <property name="text">
           <string>*Sanatçı:</string>
          </property>
@@ -105,7 +137,7 @@
         </widget>
        </item>
        <item row="6" column="0">
-        <widget class="QLabel" name="label_7">
+        <widget class="QLabel" name="lblOturum">
          <property name="text">
           <string>Durum:</string>
          </property>
@@ -135,7 +167,7 @@
         </widget>
        </item>
        <item row="7" column="0">
-        <widget class="QLabel" name="fiyatLabel">
+        <widget class="QLabel" name="lblFiyat">
          <property name="text">
           <string>*Fiyat:</string>
          </property>
@@ -143,6 +175,9 @@
        </item>
        <item row="7" column="1">
         <widget class="QLineEdit" name="txtFiyat">
+         <property name="enabled">
+          <bool>true</bool>
+         </property>
          <property name="alignment">
           <set>Qt::AlignCenter</set>
          </property>
@@ -152,14 +187,14 @@
         </widget>
        </item>
        <item row="8" column="0">
-        <widget class="QLabel" name="aKlamaLabel">
+        <widget class="QLabel" name="lblAciklama">
          <property name="text">
           <string>*Açıklama:</string>
          </property>
         </widget>
        </item>
        <item row="9" column="0">
-        <widget class="QLabel" name="komisyonOranLabel">
+        <widget class="QLabel" name="lblKomisyonOrani">
          <property name="text">
           <string>*Komisyon Oranı:</string>
          </property>
@@ -203,9 +238,9 @@
         </widget>
        </item>
        <item row="0" column="0">
-        <widget class="QLabel" name="label_2">
+        <widget class="QLabel" name="lblResim">
          <property name="text">
-          <string>path</string>
+          <string>Resim:</string>
          </property>
         </widget>
        </item>
