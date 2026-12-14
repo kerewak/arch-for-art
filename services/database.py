@@ -41,6 +41,19 @@ class Database:
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
 
+    def son_15_gun_ziyaret(self):
+        baslangic = datetime.now() - timedelta(days=14)
+        baslangic = baslangic.replace(hour=0, minute=0, second=0, microsecond=0)
+        sonuc = self.ziyaretciler.aggregate([
+            {"$match":{"tarih": {"$gte":baslangic}}},
+            {"$group":{
+                "_id":{"$dateToString": {"format": "%Y-%m-%d", "date": "$tarih"}},
+            }},
+            {"$sort": {"_id": 1}}
+        ])
+        return {d["_id"]: d["ziyaretci_sayisi"] for d in sonuc}
+
+
 
     def son_15_gun_satis(self):
         baslangic = datetime.now() - timedelta(days=14)

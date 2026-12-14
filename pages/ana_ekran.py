@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView
+    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView, QSizePolicy
 )
 from PyQt5.QtGui import QPixmap, QColor
 
@@ -120,6 +120,7 @@ class Ekran(QMainWindow):
 
         self.btnZiyaret.clicked.connect(self.ziyaret_olustur)
         self.satis_grafik_yukle()
+        self.ziyaret_grafik_yukle()
 
 
     #liste display
@@ -130,7 +131,7 @@ class Ekran(QMainWindow):
         for tablo in tablolar:
             tablo.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
     def ziyaret_olustur(self):
-        ziyaretci_sayisi = int(self.txtZiyaret.text())
+        '''ziyaretci_sayisi = int(self.txtZiyaret.text())
         current_time     = QDateTime.currentDateTime().toString("dd.MM.yyyy")
         if self.db.ziyaret_ara(current_time) is None:
             ziyaret = {
@@ -139,7 +140,8 @@ class Ekran(QMainWindow):
             }
             self.db.ziyaretci_ekle(ziyaret)
             self.ziyaretleri_listeye_yukle()
-        else: QMessageBox.warning(self, "Hata", "Bugünün ziyareti zaten eklendi.")
+        else: QMessageBox.warning(self, "Hata", "Bugünün ziyareti zaten eklendi.")'''
+        self.ziyaret_grafik_guncelle()
 
     def sanatci_olustur(self, id, isim, telefon, email, komisyon_orani):
         degerler = {
@@ -161,7 +163,7 @@ class Ekran(QMainWindow):
         self.sanatci.hide()
 
 
-    def grafik_verisi(self):
+    def satis_grafik_verisi(self):
         veri = self.db.son_15_gun_satis()
         gunler = [(datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d")
                    for i in range(14, -1, -1)]
@@ -173,11 +175,33 @@ class Ekran(QMainWindow):
     def satis_grafik_yukle(self):
         self.canvas = Canvas()
         self.grafikSatis.layout().addWidget(self.canvas)
-        self.grafik_guncelle()
+        self.satis_grafik_guncelle()
 
-    def grafik_guncelle(self):
-        etiketler, degerler = self.grafik_verisi()
+
+    
+    def satis_grafik_guncelle(self):
+        etiketler, degerler = self.satis_grafik_verisi()
         self.canvas.ciz(etiketler, degerler)
+
+
+    def ziyaret_grafik_verisi(self):
+        veri = self.db.son_15_gun_ziyaret()
+        gunler = [(datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d")
+                  for i in range(14, -1, -1)]
+        etiketler = [g[5:] for g in gunler]
+        degerler = [veri.get(g, 0) for g in gunler]
+        return etiketler, degerler
+    
+    def ziyaret_grafik_yukle(self):
+        self.canvas2 = Canvas2()
+        self.grafikZiyaret.layout().addWidget(self.canvas2)
+        self.ziyaret_grafik_guncelle()
+
+
+    def ziyaret_grafik_guncelle(self):
+        etiketler, degerler = self.ziyaret_grafik_verisi()
+        self.canvas2.ciz(etiketler, degerler)
+
 
 
 
@@ -783,21 +807,58 @@ class Canvas(FigureCanvas):
         fig = Figure(figsize=(6, 4), dpi=100)
         self.ax = fig.add_subplot(111)
         super().__init__(fig)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
 
     def ciz(self, etiketler, degerler):
         self.ax.clear()
         self.cubuklar = self.ax.bar(etiketler, degerler, color = "#d6ede9")
+        
+        self.ax.set_xlim(-0.5, len(etiketler) - 0.5) 
+        self.ax.set_ylim(bottom=0)
+
         self.ax.set_title("Son 15 Gün Satış Sayısı", color="#fff")
         self.ax.set_ylabel("Satış", color="#fff")
         self.ax.tick_params(axis="both", colors="#fff")
         self.ax.yaxis.get_major_locator().set_params(integer=True)
-        self.figure.tight_layout()
+        #self.figure.tight_layout()
+        self.figure.subplots_adjust(left=0.10, right=0.96, top=0.88, bottom=0.15)
 
         self.figure.set_facecolor("#1a232a")
         self.ax.set_facecolor("#1a232a")
         for spine in self.ax.spines.values():
             spine.set_color("#e0f2ef")
         self.draw()
+
+
+class Canvas2(FigureCanvas):
+    def __init__(self, parent=None):
+        fig = Figure(figsize=(6, 4), dpi=100)
+        self.ax = fig.add_subplot(111)
+        super().__init__(fig)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
+
+    def ciz(self, etiketler, degerler):
+        self.ax.clear()
+        self.cubuklar = self.ax.scatter(etiketler, degerler, color = "white")
+
+        self.ax.set_xlim(-0.5, len(etiketler) - 0.5) 
+        self.ax.set_ylim(bottom=0)
+        
+        self.ax.set_title("Son 15 Gün Ziyaret Sayısı", color="#fff")
+        self.ax.set_ylabel("Ziyaret", color="#fff")
+        self.ax.tick_params(axis="both", colors="#fff")
+        self.ax.yaxis.get_major_locator().set_params(integer=True)
+        #self.figure.tight_layout()
+        self.figure.subplots_adjust(left=0.10, right=0.96, top=0.88, bottom=0.15)
+
+        self.figure.set_facecolor("#1a232a")
+        self.ax.set_facecolor("#1a232a")
+        for spine in self.ax.spines.values():
+            spine.set_color("#6e7f80")
+        self.draw()
+
+
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
