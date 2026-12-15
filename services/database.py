@@ -48,6 +48,7 @@ class Database:
             {"$match":{"tarih": {"$gte":baslangic}}},
             {"$group":{
                 "_id":{"$dateToString": {"format": "%Y-%m-%d", "date": "$tarih"}},
+                "ziyaretci_sayisi": {"$last": "$ziyaretci_sayisi"},
             }},
             {"$sort": {"_id": 1}}
         ])
@@ -73,6 +74,9 @@ class Database:
 
     def ziyaret_ara(self, tarih):
         return self.ziyaretciler.find_one({"tarih":tarih})
+
+    def ziyaret_guncelle(self, tarih, ziyaretci_sayisi):
+        self.ziyaretciler.update_one({"tarih":tarih}, {"$set":{"ziyaretci_sayisi": ziyaretci_sayisi}})
 
     def ziyaretci_ekle(self, ziyaret):
         self.ziyaretciler.insert_one(ziyaret)

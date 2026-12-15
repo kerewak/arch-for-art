@@ -64,6 +64,7 @@ class Ekran(QMainWindow):
         self.sergi = SergiOlustur()
         self.musteri = MusteriOlustur()
         self.sanatci = SanatciOlustur()
+        self.ziyaretci = ZiyaretciOlustur()
         self.eser_odak = None
         self.listeWidth = 0
         #kullanici_ismi = self.db.kullanici_id_ara(kullanici_id)["kullanici_adi"]
@@ -72,8 +73,10 @@ class Ekran(QMainWindow):
 
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
         self.sergi.veri_gonderildi.connect(self.sergi_olustur)
-        self.musteri.veri_gonderildi.connect(self.musteri_olustur)
         self.sanatci.veri_gonderildi.connect(self.sanatci_olustur)
+        self.musteri.veri_gonderildi.connect(self.musteri_olustur)
+        self.ziyaretci.veri_gonderildi.connect(self.ziyaret_olustur)
+
 
         with open(sshFile, "r") as fh:
             self.setStyleSheet(fh.read())
@@ -93,8 +96,10 @@ class Ekran(QMainWindow):
         self.liste.itemClicked.connect(self.eser_secildi)
         self.btnEserEkle.clicked.connect(lambda: self.pencere_ac(self.ekle))
         self.btnSergiEkle.clicked.connect(lambda: self.pencere_ac(self.sergi))
-        self.btnMusteriEkle.clicked.connect(lambda: self.pencere_ac(self.musteri))
         self.btnSanatciEkle.clicked.connect(lambda: self.pencere_ac(self.sanatci))
+        self.btnMusteriEkle.clicked.connect(lambda: self.pencere_ac(self.musteri))
+        self.btnZiyaretciEkle.clicked.connect(lambda: self.pencere_ac(self.ziyaretci))
+        
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
         self.btnAra.clicked.connect(self.arama_yapildi)
         completer_yap(self.cmbFiltre)
@@ -117,8 +122,8 @@ class Ekran(QMainWindow):
         self.sanatcilari_yukle(self.sanatci)
         self.sanatcilari_yukle(self.ekle)
         self.musterileri_yukle(self.musteri)
+        self.ziyaretcileri_yukle()
 
-        self.btnZiyaretciEkle.clicked.connect(self.ziyaret_olustur)
         self.satis_grafik_yukle()
         self.ziyaret_grafik_yukle()
 
@@ -130,17 +135,29 @@ class Ekran(QMainWindow):
     def tablo_stretch(self, *tablolar):
         for tablo in tablolar:
             tablo.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-    def ziyaret_olustur(self):
-        '''ziyaretci_sayisi = int(self.txtZiyaret.text())
-        current_time     = QDateTime.currentDateTime().toString("dd.MM.yyyy")
-        if self.db.ziyaret_ara(current_time) is None:
+
+
+    def ziyaretcileri_yukle(self):
+        current_time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        self.ziyaretci.txtTarih.setText(current_time.strftime("%Y.%m.%d"))
+        ziyaret = self.db.ziyaret_ara(current_time)
+        ziyaret_sayisi = ziyaret["ziyaretci_sayisi"] if ziyaret else 0
+        self.ziyaretci.txtZiyaret.setText(str(ziyaret_sayisi))
+
+
+    def ziyaret_olustur(self, ziyaret_sayisi):
+        current_time     = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ziyaret = self.db.ziyaret_ara(current_time)
+        if ziyaret is None:
             ziyaret = {
-                "ziyaretci_sayisi":ziyaretci_sayisi,
-                "tarih":current_time
+            "ziyaretci_sayisi":ziyaret_sayisi,
+            "tarih":current_time
             }
             self.db.ziyaretci_ekle(ziyaret)
-            self.ziyaretleri_listeye_yukle()
-        else: QMessageBox.warning(self, "Hata", "Bugünün ziyareti zaten eklendi.")'''
+        else: self.db.ziyaret_guncelle(current_time, ziyaret_sayisi)
+
+        self.ziyaretcileri_yukle()
+        self.ziyaretleri_listeye_yukle()
         self.ziyaret_grafik_guncelle()
 
     def sanatci_olustur(self, id, isim, telefon, email, komisyon_orani):
@@ -190,6 +207,8 @@ class Ekran(QMainWindow):
                   for i in range(14, -1, -1)]
         etiketler = [g[5:] for g in gunler]
         degerler = [veri.get(g, 0) for g in gunler]
+        print("SON_15_GUN_VERI:", veri)
+        print("DEGERLER:", degerler)
         return etiketler, degerler
     
     def ziyaret_grafik_yukle(self):
@@ -564,7 +583,7 @@ class Ekran(QMainWindow):
             )
             self.tablo3.setRowCount(len(ziyaretler))
             for satir, ziyaret in enumerate(ziyaretler):
-                degerler = [ziyaret["ziyaretci_sayisi"], ziyaret["tarih"]]
+                degerler = [ziyaret["ziyaretci_sayisi"], ziyaret["tarih"].strftime("%d.%m.%Y %H:%M")]
                 for sutun, deger in enumerate(degerler):
                     self.tablo3.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
@@ -742,6 +761,27 @@ class EserOdak(QWidget):
         )
 
 
+class ZiyaretciOlustur(QWidget):
+    veri_gonderildi = pyqtSignal(int)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        uic.loadUi(UI_DIR / "ziyaretci-olustur.ui", self) 
+        self.btnKaydet.clicked.connect(self.kaydet)
+
+    def kaydet(self):
+        ziyaretci_sayisi = self.txtZiyaret.text()
+
+        if ziyaretci_sayisi == "":
+            QMessageBox.warning(self, "Hata", "Ziyaret sayısı boş bırakılamaz..")
+
+        else:
+            try:
+                ziyaretci_sayisi = int(ziyaretci_sayisi)
+            except:
+                QMessageBox.warning(self, "Hata", "Ziyaret sayısını doğru giriniz.")
+                return
+            self.veri_gonderildi.emit(ziyaretci_sayisi)
 
 class SergiOlustur(QWidget):
 
@@ -855,7 +895,7 @@ class Canvas2(FigureCanvas):
 
     def ciz(self, etiketler, degerler):
         self.ax.clear()
-        self.cubuklar = self.ax.scatter(etiketler, degerler, color = "white")
+        self.cizgi, = self.ax.plot(etiketler, degerler, color = "#f3dcd5", marker="o", linewidth=2)
 
         self.ax.set_xlim(-0.5, len(etiketler) - 0.5) 
         self.ax.set_ylim(bottom=0)
@@ -870,7 +910,7 @@ class Canvas2(FigureCanvas):
         self.figure.set_facecolor("#1a232a")
         self.ax.set_facecolor("#1a232a")
         for spine in self.ax.spines.values():
-            spine.set_color("#6e7f80")
+            spine.set_color("#e0f2ef")
         self.draw()
 
 
