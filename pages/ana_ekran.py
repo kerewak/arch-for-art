@@ -297,42 +297,68 @@ class Ekran(QMainWindow):
 
 
     def cift_tiklandi(self, item):
-        #self.eser_odak.setWindowOpacity(0.7)
-        #self.eser_odak.setAttribute(Qt.WA_TranslucentBackground)     # arka plan saydam olur
-        #self.eser_odak.setStyleSheet("#label {background-color: rgba(0, 0, 0, 150);}")
-        data = item.data(Qt.UserRole)
-        eser = self.db.eser_bul(data)
-        self.eser_odak = EserOdak(eser["yol"], data)
-
-
-        self.eser_odak.txtEserIsmi = 0
-        self.eser_odak.txtTur = 0
-        self.eser_odak.txtYil = 0
-        self.eser_odak.txtFiyat = 0
-        self.eser_odak.txtKomisyonOrani = 0
-    
+        eser_id = item.data(Qt.UserRole)
+        eser = self.db.eser_bul(eser_id)
+        sergi_id = eser["sergi"]
+        self.eser_odak = EserOdak(eser, self.db)
+   
 
         self.hizala(self.eser_odak)
         self.sergileri_yukle(self.eser_odak)
+        self.sanatcilari_yukle(self.eser_odak)
         self.musterileri_yukle(self.eser_odak)
-        self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(data))
-        self.eser_odak.btnKaydet.clicked.connect(self.eser_odak.kaydet)
-
-        if eser.get("sergi") is not None:
-            sergi_ismi = self.db.sergi_ara(eser["sergi"])["sergi_ismi"]
-            self.eser_odak.cmbSergiler.setCurrentText(sergi_ismi)
-
-        if eser.get("musteri") is not None:
-            musteri_ismi = self.db.musteri_ara(eser["musteri"])["musteri_ismi"]
-            self.eser_odak.cmbMusteriler.setCurrentText(musteri_ismi)
-
-    
-
+        self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(eser_id))
+        self.eser_odak.btnKaydet.clicked.connect(lambda: self.kaydet(eser_id, sergi_id))
 
         if eser["durum"] == "Satışta": self.eser_odak.btnMusteri.setText("Rezerve Et")
         if eser["durum"] == "Rezerve": self.eser_odak.btnMusteri.setText("Sat")
 
+        sanatci = self.db.sanatci_ara(eser["sanatci"])
+        sergi = self.db.sergi_ara(eser["sergi"])
+        musteri = self.db.musteri_ara(eser["musteri"])
+
+        self.eser_odak.txtEserIsmi.setText(eser["eser_ismi"])
+        self.eser_odak.txtTur.setText(eser["tur"])
+        self.eser_odak.txtYil.setText(eser["yil"])
+        self.eser_odak.cmbSanatcilar.setCurrentText(sanatci)
+        self.eser_odak.cmbSergiler.setCurrentText(sergi)
+        self.eser_odak.cmbDurum.setCurrentText(eser["durum"])
+        self.eser_odak.txtFiyat.setText(str(eser["fiyat"]))
+        self.eser_odak.txtKomisyonOrani.setText(str(eser["komisyon_orani"]))
+        self.eser_odak.cmbMusteriler.setCurrentText(musteri)
+        self.eser_odak.txtAciklama.setPlainText(eser["aciklama"])
+        self.eser_odak.cmbDurum.setCurrentText(eser["durum"])
+        if self.eser_odak.cmbDurum.currentText() != "Satılık":
+            self.eser_odak.txtFiyat.setEnabled(False)
+            self.eser_odak.txtKomisyonOrani.setEnabled(False)
+            self.eser_odak.cmbMusteriler.setEnabled(False)
+            self.eser_odak.btnMusteri.setEnabled(False)
+
         self.eser_odak.show()
+        
+    def kaydet(self, eser_id, sergi_id):
+
+        # eser_ismi doğru mu?
+        yeni = {
+            "eser_ismi": self.eser_odak.txtEserIsmi.text(),
+            "tur": self.eser_odak.txtTur.text(),
+            "yil": self.eser_odak.txtYil.text(),
+            "sanatci": self.eser_odak.cmbSanatcilar.currentData(),
+            "durum": self.eser_odak.cmbDurum.currentText(),
+            "fiyat": self.eser_odak.txtFiyat.text(),
+            "komisyon_orani": int(self.eser_odak.txtKomisyonOrani.text()),
+        }
+        if sergi_id != self.eser_odak.cmbSergiler.currentData:
+            self.db.esere_sergi_ata(eser_id, sergi_id)
+            self.sergileri_listeye_yukle()
+
+        self.db.eserler.update_one(
+            {"_id": eser_id},
+            {"$set": yeni}
+        )
+
+        self.eserleri_yukle()
+        self.listeyi_olustur(self.db.eserleri_getir())
 
 
     def musteri_islem(self, data):
@@ -683,14 +709,17 @@ class EkleWidget(QWidget):
 
 
 class EserOdak(QWidget):
-    def __init__(self, resim, data, parent=None):
+    def __init__(self, eser, db, parent=None):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "eser_odak.ui", self)
         self.setWindowFlag(Qt.Window)
-        print(resim)
+        print(eser["yol"])
 
-        self.data = data
-        self.pixmap = QPixmap(str(resim))
+        self.cmbDurum.addItem("Satılık değil")
+        self.cmbDurum.addItem("Satılık")
+        self.cmbDurum.addItem("Rezerve")
+        self.eser = Database.eser_ara
+        self.pixmap = QPixmap(str(eser["yol"]))
         if self.pixmap.isNull():
             return
 
@@ -702,19 +731,6 @@ class EserOdak(QWidget):
         self.lblResim.setAlignment(Qt.AlignCenter)
         self.guncelle_resim()
 
-    def kaydet(self):
-        self.sergi_ata(self.data)
-
-    def sergi_ata(self):
-        id = self.eser_odak.cmbSergiler.currentData()
-        if self.db.eser_bul(self.data)["sergi"] != id:
-            self.db.esere_sergi_ata(self.data, id)
-            self.eserleri_yukle()
-            self.listeyi_olustur(self.db.eserleri_getir())
-            self.sergileri_listeye_yukle()
-            return
-        else:
-            return
 
     def guncelle_resim(self):
         self.lblResim.setPixmap(

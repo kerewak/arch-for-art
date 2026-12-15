@@ -14,7 +14,30 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true"/>
+   <string notr="true">QWidget{
+    background-color: #1a232a;
+    color: white;
+}
+
+QLineEdit{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+QPushButton {
+    padding-top: 5px;
+	padding-bottom: 5px
+}
+
+QComboBox{
+    padding: 5px 10px;
+    background-color: #252f38
+}
+
+#btnGonder {
+    padding-top: 10px;
+	padding-bottom: 10px
+}</string>
   </property>
   <widget class="QLabel" name="lblResim">
    <property name="geometry">
@@ -25,147 +48,145 @@
      <height>631</height>
     </rect>
    </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
    <property name="text">
     <string/>
    </property>
   </widget>
-  <widget class="QWidget" name="verticalLayoutWidget_3">
+  <widget class="QWidget" name="verticalLayoutWidget_4">
    <property name="geometry">
     <rect>
      <x>570</x>
-     <y>10</y>
-     <width>239</width>
-     <height>364</height>
+     <y>20</y>
+     <width>227</width>
+     <height>411</height>
     </rect>
    </property>
-   <layout class="QVBoxLayout" name="verticalLayout">
+   <layout class="QVBoxLayout" name="verticalLayout_4">
     <item>
-     <layout class="QVBoxLayout" name="satLayout">
-      <item>
-       <layout class="QFormLayout" name="formLayout">
-        <property name="labelAlignment">
-         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+     <layout class="QFormLayout" name="formLayout_5">
+      <item row="1" column="0">
+       <widget class="QLabel" name="lblTur">
+        <property name="text">
+         <string>Tür:</string>
         </property>
-        <property name="formAlignment">
-         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="txtTur"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lblYil">
+        <property name="text">
+         <string>Yıl:</string>
         </property>
-        <item row="0" column="0">
-         <widget class="QLabel" name="lblEserIsmi">
-          <property name="text">
-           <string>Eser ismi:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="1">
-         <widget class="QLineEdit" name="txtEserIsmi"/>
-        </item>
-        <item row="1" column="0">
-         <widget class="QLabel" name="lblTur">
-          <property name="text">
-           <string>Tür:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="1" column="1">
-         <widget class="QLineEdit" name="txtTur"/>
-        </item>
-        <item row="2" column="0">
-         <widget class="QLabel" name="lblYil">
-          <property name="text">
-           <string>Yıl:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="2" column="1">
-         <widget class="QLineEdit" name="txtYil"/>
-        </item>
-        <item row="3" column="0">
-         <widget class="QLabel" name="lblSanatci">
-          <property name="text">
-           <string>Sanatçı:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="3" column="1">
-         <widget class="QComboBox" name="cmbSanatcilar">
-          <property name="editable">
-           <bool>true</bool>
-          </property>
-          <property name="insertPolicy">
-           <enum>QComboBox::NoInsert</enum>
-          </property>
-         </widget>
-        </item>
-        <item row="4" column="0">
-         <widget class="QLabel" name="sergiLabel">
-          <property name="text">
-           <string>Sergi</string>
-          </property>
-         </widget>
-        </item>
-        <item row="4" column="1">
-         <widget class="QComboBox" name="cmbSergiler">
-          <property name="editable">
-           <bool>true</bool>
-          </property>
-          <property name="insertPolicy">
-           <enum>QComboBox::NoInsert</enum>
-          </property>
-         </widget>
-        </item>
-        <item row="5" column="0">
-         <widget class="QLabel" name="lblDurum">
-          <property name="text">
-           <string>Durum:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="5" column="1">
-         <widget class="QComboBox" name="cmbDurum"/>
-        </item>
-        <item row="6" column="0">
-         <widget class="QLabel" name="lblFiyat">
-          <property name="text">
-           <string>*Fiyat</string>
-          </property>
-         </widget>
-        </item>
-        <item row="6" column="1">
-         <widget class="QLineEdit" name="txtFiyat"/>
-        </item>
-        <item row="7" column="0">
-         <widget class="QLabel" name="lblKomisyonOrani">
-          <property name="text">
-           <string>Komisyon Oranı</string>
-          </property>
-         </widget>
-        </item>
-        <item row="7" column="1">
-         <widget class="QLineEdit" name="txtKomisyonOrani"/>
-        </item>
-       </layout>
+       </widget>
       </item>
-      <item>
-       <layout class="QFormLayout" name="formLayout_2">
-        <item row="0" column="0">
-         <widget class="QLabel" name="lblMusteri">
-          <property name="text">
-           <string>*Müşteri:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="1">
-         <widget class="QComboBox" name="cmbMusteriler">
-          <property name="editable">
-           <bool>true</bool>
-          </property>
-          <property name="insertPolicy">
-           <enum>QComboBox::NoInsert</enum>
-          </property>
-         </widget>
-        </item>
-       </layout>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="txtYil"/>
       </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lblSanatci">
+        <property name="text">
+         <string>*Sanatçı:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="cmbSanatcilar">
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+        <property name="insertPolicy">
+         <enum>QComboBox::NoInsert</enum>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="0">
+       <widget class="QLabel" name="lblEserIsmi">
+        <property name="text">
+         <string>Eser ismi:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="txtEserIsmi"/>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="sergiLabel">
+        <property name="text">
+         <string>*Sergi</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="cmbSergiler">
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+        <property name="insertPolicy">
+         <enum>QComboBox::NoInsert</enum>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QFormLayout" name="formLayout_4">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lblDurum">
+        <property name="text">
+         <string>Durum:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cmbDurum"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lblFiyat">
+        <property name="text">
+         <string>*Fiyat</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="txtFiyat"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lblKomisyonOrani">
+        <property name="text">
+         <string>*Komisyon
+Oranı</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="txtKomisyonOrani"/>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lblMusteri">
+        <property name="text">
+         <string>*Müşteri:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QComboBox" name="cmbMusteriler">
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+        <property name="insertPolicy">
+         <enum>QComboBox::NoInsert</enum>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout_2">
       <item>
        <widget class="QPushButton" name="btnMusteri">
         <property name="text">
@@ -173,27 +194,55 @@
         </property>
        </widget>
       </item>
-      <item>
-       <layout class="QVBoxLayout" name="sergLayout">
-        <item>
-         <widget class="QPushButton" name="btnSergi">
-          <property name="text">
-           <string>Sergiye ata</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="btnKaydet">
-          <property name="text">
-           <string>Kaydet</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
      </layout>
     </item>
    </layout>
+  </widget>
+  <widget class="QTextEdit" name="txtAciklama">
+   <property name="geometry">
+    <rect>
+     <x>570</x>
+     <y>470</y>
+     <width>231</width>
+     <height>91</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <property name="html">
+    <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'Ubuntu'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;sadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvdsadsasadsfacsfvd&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label">
+   <property name="geometry">
+    <rect>
+     <x>570</x>
+     <y>440</y>
+     <width>58</width>
+     <height>16</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Açıklama</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="btnKaydet">
+   <property name="geometry">
+    <rect>
+     <x>570</x>
+     <y>580</y>
+     <width>231</width>
+     <height>24</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Kaydet</string>
+   </property>
   </widget>
  </widget>
  <resources/>
