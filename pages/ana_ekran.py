@@ -137,6 +137,16 @@ class Ekran(QMainWindow):
             tablo.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
 
 
+    def resmi_klasorden_sil(self, eser_id):
+        try:
+            eser = self.db.eser_bul(eser_id)
+            resim_yolu = Path(eser["yol"]).resolve()
+            resim_yolu.unlink()
+            return True
+        except PermissionError:
+            return False
+        
+
     def ziyaretcileri_yukle(self):
         current_time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         self.ziyaretci.txtTarih.setText(current_time.strftime("%Y.%m.%d"))
@@ -328,6 +338,7 @@ class Ekran(QMainWindow):
         self.musterileri_yukle(self.eser_odak)
         self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(eser_id))
         self.eser_odak.btnKaydet.clicked.connect(lambda: self.kaydet(eser_id, sergi_id))
+        self.eser_odak.cmbDurum.currentTextChanged.connect(self.durum_degisti)
 
         if eser["durum"] == "Satışta": self.eser_odak.btnMusteri.setText("Rezerve Et")
         if eser["durum"] == "Rezerve": self.eser_odak.btnMusteri.setText("Sat")
@@ -347,13 +358,14 @@ class Ekran(QMainWindow):
         self.eser_odak.cmbMusteriler.setCurrentText(musteri)
         self.eser_odak.txtAciklama.setPlainText(eser["aciklama"])
         self.eser_odak.cmbDurum.setCurrentText(eser["durum"])
-        if self.eser_odak.cmbDurum.currentText() != "Satılık":
-            self.eser_odak.txtFiyat.setEnabled(False)
-            self.eser_odak.txtKomisyonOrani.setEnabled(False)
-            self.eser_odak.cmbMusteriler.setEnabled(False)
-            self.eser_odak.btnMusteri.setEnabled(False)
 
         self.eser_odak.show()
+
+    def durum_degisti(self, secim):
+        satilik_mi = secim == "Satışta"
+        self.txtFiyat.setEnabled(satilik_mi)
+        if not satilik_mi:
+            self.txtFiyat.clear()
         
     def kaydet(self, eser_id, sergi_id):
 
@@ -418,6 +430,7 @@ class Ekran(QMainWindow):
             }
             self.db.satilan_eser_ekle(satis_belgesi)
             self.satis_grafik_yukle()
+            self.resmi_klasorden_sil(data)
             self.db.eser_sil(data)
             self.eser_odak.hide()
 
@@ -579,7 +592,7 @@ class Ekran(QMainWindow):
             ziyaretler = list(self.db.ziyaretleri_getir())
             self.tablo3.setColumnCount(2)
             self.tablo3.setHorizontalHeaderLabels(
-                ["Tarih", "Ziyaretci Sayisi"],
+                ["Ziyaret Sayısı", "Tarih"],
             )
             self.tablo3.setRowCount(len(ziyaretler))
             for satir, ziyaret in enumerate(ziyaretler):
@@ -588,6 +601,12 @@ class Ekran(QMainWindow):
                     self.tablo3.setItem(satir, sutun, QTableWidgetItem(str(deger)))
 
                 self.tablo3.item(satir, 0).setData(Qt.UserRole, ziyaret["_id"])
+            
+            for satir in range(self.tablo3.rowCount()):
+                hucre = self.tablo3.item(satir, 0)
+                if hucre is not None:
+                    hucre.setTextAlignment(Qt.AlignCenter)
+            
             self.tablo3.resizeColumnsToContents()
             self.tablo_stretch(self.tablo3)
         except PyMongoError as hata:
@@ -674,12 +693,13 @@ class EkleWidget(QWidget):
         uic.loadUi(UI_DIR / "ekran-eser-olustur.ui", self)
         self.setWindowFlag(Qt.Window)
         self.resim_yolu = ""
-
+        self.cmbDurum.setCurrentText("Satılık değil")
         self.btnResimEkle.clicked.connect(self.resim_sec)
         self.btnGonder.clicked.connect(self.gonder)
-        
+        self.cmbDurum.currentTextChanged.connect(self.durum_degisti)
         completer_yap(self.cmbSanatcilar)
         completer_yap(self.cmbSergiler)
+        self.durum_degisti(self.cmbDurum.currentText())
 
     def resim_sec(self):
         yol, _ = QFileDialog.getOpenFileName(
@@ -698,7 +718,13 @@ class EkleWidget(QWidget):
         shutil.copy2(kaynak, hedef)
         return str(hedef)
     
-           
+
+    def durum_degisti(self, secim:str):
+        satilik_mi = secim == "Satışta"
+        self.txtFiyat.setEnabled(satilik_mi)
+        if not satilik_mi:
+            self.txtFiyat.clear()
+
     def gonder(self):
         eser_ismi = self.txtEserIsmi.text()
         tur = self.txtTur.text()
@@ -735,7 +761,7 @@ class EserOdak(QWidget):
         print(eser["yol"])
 
         self.cmbDurum.addItem("Satılık değil")
-        self.cmbDurum.addItem("Satılık")
+        self.cmbDurum.addItem("Satışta")
         self.cmbDurum.addItem("Rezerve")
         self.eser = Database.eser_ara
         self.pixmap = QPixmap(str(eser["yol"]))

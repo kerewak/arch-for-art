@@ -2,14 +2,14 @@
 *Sergiye göre filtreleme özelliği gelecek.
 *Eser yüklerken home dizinine yönlendirsin seçilen eser images klasörüne depolansın. (Yapıldı)
 
-*Matplotlible grafikler yapılacak. (Yarısı yapıldı)
+*Matplotlible grafikler yapılacak. (Yapıldı)
 *Satın alınan eser ve sanatçının eserlerinin sığmamasına çözüm bulunacak.
 
-*Eser ekranının tasarımı,
-*Eser detay ekranının, ekleme ekranlarının tasarımı.
-*Listelerin tasarımı,
-*Grafiklerin tasarımı,
-*Butonların tasarımı,
+*Eser ekranının tasarımı, (Yapıldı)
+*Eser detay ekranının, ekleme ekranlarının tasarımı. (Yapıldı)
+*Listelerin tasarımı, 
+*Grafiklerin tasarımı, (Yapıldı)
+*Butonların tasarımı, (Yapıldı)
 *Font,
 *Yazıların tasarımı,
 *Uygulama simgesi.
@@ -18,7 +18,7 @@
 Eser silinirken images klasöründeki resmi de silinecek.
 
 
-
+Ayarlar ekranı yapılacak.
 
 ekran-eser-olustur: durum satışta olmadığı sürece fiyat line editi non-enabled olacak
 
