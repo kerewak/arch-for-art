@@ -176,6 +176,12 @@ class Database:
         self.eserler.delete_one({"_id":eser_id})
 
 
+    def eser_fiyat_iptal(self, eser_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set": {"fiyat": ""}})
+
+    def eser_rezerve_iptal(self, eser_id, yeni_durum):
+        self.eserler.update_one({"_id": eser_id,}, {"$set": {"durum": yeni_durum}})
+
     def eser_rezerve_et(self, eser_id):
         self.eserler.update_one({"_id": eser_id}, {"$set":{"durum": "Rezerve"}})   
 

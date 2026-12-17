@@ -338,7 +338,9 @@ class Ekran(QMainWindow):
         self.musterileri_yukle(self.eser_odak)
         self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(eser_id))
         self.eser_odak.btnKaydet.clicked.connect(lambda: self.kaydet(eser_id, sergi_id))
-        self.eser_odak.cmbDurum.currentTextChanged.connect(self.durum_degisti)
+        self.eser_odak.cmbDurum.currentTextChanged.connect(lambda secim: self.durum_degisti(eser_id, secim))
+        self.eser_odak.txtFiyat.setEnabled(False)
+        self.eser_odak.txtKomisyonOrani.setEnabled(False)
 
         if eser["durum"] == "Satışta": self.eser_odak.btnMusteri.setText("Rezerve Et")
         if eser["durum"] == "Rezerve": self.eser_odak.btnMusteri.setText("Sat")
@@ -346,38 +348,75 @@ class Ekran(QMainWindow):
         sanatci = self.db.sanatci_ara(eser["sanatci"])
         sergi = self.db.sergi_ara(eser["sergi"])
         musteri = self.db.musteri_ara(eser["musteri"])
+        fiyat = str(eser["fiyat"])
+        komisyon = str(eser["komisyon_orani"])
 
-        self.eser_odak.txtEserIsmi.setText(eser["eser_ismi"])
-        self.eser_odak.txtTur.setText(eser["tur"])
+
+        for i in (sanatci, sergi, fiyat, komisyon, musteri):
+            if i is None: i = ""
+
+        self.eser_odak.txtEserIsmi.setText(str(eser["eser_ismi"]))
+        self.eser_odak.txtTur.setText(str(eser["tur"]))
         self.eser_odak.txtYil.setText(eser["yil"])
         self.eser_odak.cmbSanatcilar.setCurrentText(sanatci)
         self.eser_odak.cmbSergiler.setCurrentText(sergi)
-        self.eser_odak.cmbDurum.setCurrentText(eser["durum"])
-        self.eser_odak.txtFiyat.setText(str(eser["fiyat"]))
-        self.eser_odak.txtKomisyonOrani.setText(str(eser["komisyon_orani"]))
+        self.eser_odak.cmbDurum.setCurrentText(str(eser["durum"]))
+        self.eser_odak.txtFiyat.setText(str(fiyat))
+        self.eser_odak.txtKomisyonOrani.setText(str(komisyon))
         self.eser_odak.cmbMusteriler.setCurrentText(musteri)
-        self.eser_odak.txtAciklama.setPlainText(eser["aciklama"])
-        self.eser_odak.cmbDurum.setCurrentText(eser["durum"])
+        self.eser_odak.txtAciklama.setPlainText(str(eser["aciklama"]))
+        self.eser_odak.cmbDurum.setCurrentText(str(eser["durum"]))
 
         self.eser_odak.show()
 
-    def durum_degisti(self, secim):
-        satilik_mi = secim == "Satışta"
-        self.txtFiyat.setEnabled(satilik_mi)
-        if not satilik_mi:
-            self.txtFiyat.clear()
+    def durum_degisti(self, eser_id, secim):
+        if secim == "Satışta":
+            durum = True
+            self.db.eser_rezerve_iptal(eser_id, "Satışta")
+        elif secim == "Satılık değil":
+            durum = False
+            self.eser_odak.txtFiyat.clear()
+            self.eser_odak.txtKomisyonOrani.clear()
+            self.db.eser_fiyat_iptal(eser_id)
+            self.db.eser_rezerve_iptal(eser_id, "Satılık değil")
+            self.eser_odak.btnMusteri.setText("Rezerve et")
+        elif secim == "Rezerve": durum = False
+        self.eser_odak.txtFiyat.setEnabled(durum)
+        self.eser_odak.txtKomisyonOrani.setEnabled(durum)
         
     def kaydet(self, eser_id, sergi_id):
+        fiyat = self.eser_odak.txtFiyat.text()
+        if self.eser_odak.txtFiyat.isEnabled():
+            # buton aktif, dolayısıyla satışta demektir
+            try:
+                print(type(fiyat))
+                int(fiyat)
+            except:
+                QMessageBox.warning(self, "Hata", "Fiyat bir doğal sayı olmalıdır.")
+                return
 
-        # eser_ismi doğru mu?
+        else:
+            fiyat = None       
+        # Yıl kontrolü: 
+        try:
+            int(self.eser_odak.txtYil.text())
+        except:
+            QMessageBox.warning("self", "Hata", "Geçerli bir yıl giriniz.")
+            return
+
+        if self.eser_odak.txtEserIsmi.text() == "":
+            QMessageBox.warning("self", "Hata", "Eser ismini giriniz.")
+            return
+        
+
         yeni = {
             "eser_ismi": self.eser_odak.txtEserIsmi.text(),
             "tur": self.eser_odak.txtTur.text(),
             "yil": self.eser_odak.txtYil.text(),
             "sanatci": self.eser_odak.cmbSanatcilar.currentData(),
             "durum": self.eser_odak.cmbDurum.currentText(),
-            "fiyat": self.eser_odak.txtFiyat.text(),
-            "komisyon_orani": int(self.eser_odak.txtKomisyonOrani.text()),
+            "fiyat": fiyat,
+            "komisyon_orani": self.eser_odak.txtKomisyonOrani.text(),
         }
         if sergi_id != self.eser_odak.cmbSergiler.currentData:
             self.db.esere_sergi_ata(eser_id, sergi_id)
@@ -394,6 +433,17 @@ class Ekran(QMainWindow):
 
     def musteri_islem(self, data):
         eser = self.db.eser_bul(data)
+        if self.eser_odak.txtFiyat.isEnabled():
+            # buton aktif, dolayısıyla satışta demektir
+            try:
+                int(self.eser_odak.txtFiyat.text())
+            except:
+                QMessageBox.warning(self, "Hata", "Fiyat bir doğal sayı olmalıdır.")
+                return
+
+        else:
+            fiyat = None
+
         if eser["durum"] == "Satışta":
             musteri_id = self.eser_odak.cmbMusteriler.currentData()
             if musteri_id is not None: 
@@ -402,17 +452,23 @@ class Ekran(QMainWindow):
                 self.eser_odak.btnMusteri.setText("Sat")
 
         if eser["durum"] == "Rezerve":
+
+
+
+            
             current_time = datetime.now()
             self.db.eser_sat(data)     
+            eser_fiyati = int(eser["fiyat"])
+            komisyon = int(eser["komisyon_orani"])
             if eser.get("komisyon") is not None:
-                sanatci_kazanci = eser["fiyat"] * eser["komisyon_orani"] / 100
+                sanatci_kazanci = eser_fiyati * komisyon / 100
             elif eser.get("sanatci") is not None:
                 sanatci = self.db.sanatci_ara(eser["sanatci"])
-                sanatci_kazanci = eser["fiyat"] * sanatci["komisyon_orani"] / 100
+                sanatci_kazanci = eser_fiyati * komisyon / 100
             else:
                 sanatci_kazanci = "--"
 
-            galeri_kazanci = eser["fiyat"] if sanatci_kazanci == "--" else eser ["fiyat"] - sanatci_kazanci
+            galeri_kazanci = eser_fiyati if sanatci_kazanci == "--" else eser_fiyati - sanatci_kazanci
             satis_belgesi = {
                 "eser_ismi": eser["eser_ismi"],
                 "tarih":current_time,
@@ -686,7 +742,7 @@ class Ekran(QMainWindow):
 
 class EkleWidget(QWidget):
 
-    veri_gonderildi = pyqtSignal(str, str, str, str, object, object, str, int, int, str)
+    veri_gonderildi = pyqtSignal(str, str, str, str, object, object, str, str, str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -726,30 +782,62 @@ class EkleWidget(QWidget):
             self.txtFiyat.clear()
 
     def gonder(self):
+        if self.txtFiyat.isEnabled():
+            # buton aktif, dolayısıyla satışta demektir
+            try:
+                int(self.txtFiyat.text())
+            except:
+                QMessageBox.warning(self, "Hata", "Fiyat bir doğal sayı olmalıdır.")
+                return
+        else: 
+            fiyat = None
+
         eser_ismi = self.txtEserIsmi.text()
         tur = self.txtTur.text()
         yil = self.txtYil.text()
         sanatci = self.cmbSanatcilar.currentData()
         sergi = self.cmbSergiler.currentData()
         durum = self.cmbDurum.currentText()  
-        fiyat = int(self.txtFiyat.text())
         komisyon_orani = self.txtKomisyonOrani.text()
+        aciklama = self.txtAciklama.text()
+
+        if self.resim_yolu == "":
+            QMessageBox.warning(self, "Hata", "Eser resmini seçiniz.")
+
+        if eser_ismi == "":
+            QMessageBox.warning(self, "Hata", "Eser ismini giriniz.")
+            return
+
+        if yil == "":
+            QMessageBox.warning(self, "Hata", "Eser yılını giriniz.")
+            return
+        else:
+            try:
+                int(yil)
+            except:
+                QMessageBox.warning(self, "Hata", "Geçerli bir yıl giriniz.")
+                return
+
+        if tur == "":
+            QMessageBox.warning(self, "Hata", "Eser türünü giriniz.")
+            return
+
         if komisyon_orani == "": komisyon_orani = None
         else:
             try:
                 komisyon_orani = int(komisyon_orani)
+                if komisyon_orani > 100:
+                    QMessageBox.warning(self, "Hata", "Komisyon oranı yüzde biçiminde olmalı.")
+                    return
             except:
-                pass
+                QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
+                return
 
-
-        aciklama = self.txtAciklama.text()
 
         hedef = self.resmi_kopyala(self.resim_yolu)
-
-        if eser_ismi and self.resim_yolu:
-            self.veri_gonderildi.emit(hedef, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama)
-            self.resim_yolu = ""
-            self.close()
+        self.veri_gonderildi.emit(hedef, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama)
+        self.resim_yolu = ""
+        self.close()
 
 
 
@@ -763,6 +851,8 @@ class EserOdak(QWidget):
         self.cmbDurum.addItem("Satılık değil")
         self.cmbDurum.addItem("Satışta")
         self.cmbDurum.addItem("Rezerve")
+        item = self.cmbDurum.model().item(self.cmbDurum.findText("Rezerve"))
+        item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
         self.eser = Database.eser_ara
         self.pixmap = QPixmap(str(eser["yol"]))
         if self.pixmap.isNull():
