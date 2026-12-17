@@ -115,6 +115,9 @@ class Database:
             {"_id":id}
         )
 
+    def musteri_iptal(self, eser_id):
+        self.eserler.update_one({"_id": eser_id,}, {"$set": {"musteri": None}})
+
     def musteri_ekle(self, musteri):
         self.musteriler.insert_one(musteri)
 
