@@ -115,6 +115,7 @@ class Database:
             {"_id":id}
         )
 
+
     def musteri_iptal(self, eser_id):
         self.eserler.update_one({"_id": eser_id,}, {"$set": {"musteri": None}})
 
@@ -161,7 +162,10 @@ class Database:
             {"$or": [{"_id":sorgu}, {"sergi_ismi":sorgu}]}
         )
 
-  
+
+    def komisyon_orani_iptal(self, eser_id):
+        self.eserler.update_one({"_id": eser_id,}, {"$set": {"komisyon_orani": ""}})
+    
 
     def eser_ara(self, sorgu):
         if sorgu:

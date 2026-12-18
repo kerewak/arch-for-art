@@ -237,6 +237,7 @@ class Ekran(QMainWindow):
     def sanatcilari_yukle(self, w):
         w.cmbSanatcilar.clear()
         if w != self.ekle and w != self.eser_odak: w.cmbSanatcilar.addItem("Yeni Sanatçı", None)
+        if w == self.eser_odak: w.cmbSanatcilar.addItem("", None)
         sanatcilar = list(self.db.sanatcilari_getir())
         for sanatci in sanatcilar:
             w.cmbSanatcilar.addItem(sanatci["sanatci_ismi"], sanatci["_id"])
@@ -268,6 +269,7 @@ class Ekran(QMainWindow):
     def musterileri_yukle(self, w):
         w.cmbMusteriler.clear()
         if w != self.ekle and w != self.eser_odak: w.cmbMusteriler.addItem("Yeni Müşteri", None)
+        if w == self.eser_odak: w.cmbMusteriler.addItem("", None)
         musteriler = list(self.db.musterileri_getir())
         for musteri in musteriler:
             w.cmbMusteriler.addItem(musteri["musteri_ismi"], musteri["_id"])
@@ -277,7 +279,9 @@ class Ekran(QMainWindow):
     def sergileri_yukle(self, w):
         w.cmbSergiler.clear()
         if w != self.ekle and w != self.eser_odak: w.cmbSergiler.addItem("Yeni Sergi", None)
+        if w == self.eser_odak: w.cmbSergiler.addItem("", None)
         sergiler = list(self.db.sergileri_getir())
+
         for sergi in sergiler:
             w.cmbSergiler.addItem(sergi["sergi_ismi"], sergi["_id"])
 
@@ -339,6 +343,7 @@ class Ekran(QMainWindow):
         self.eser_odak.btnMusteri.clicked.connect(lambda: self.musteri_islem(eser_id))
         self.eser_odak.btnKaydet.clicked.connect(lambda: self.kaydet(eser_id, sergi_id))
         self.eser_odak.cmbDurum.currentTextChanged.connect(lambda secim: self.durum_degisti(eser_id, secim))
+        self.eser_odak.cmbSanatcilar.currentTextChanged.connect(self.sanatci_kaldirildi_mi)
         self.eser_odak.txtFiyat.setEnabled(False)
         self.eser_odak.txtKomisyonOrani.setEnabled(False)
 
@@ -349,9 +354,12 @@ class Ekran(QMainWindow):
         sergi = self.db.sergi_ara(eser["sergi"])
         musteri = self.db.musteri_ara(eser["musteri"])
 
-        if sanatci is not None: sanatci = sanatci["sanatci_ismi"]
+        if sanatci is not None: sanatci = sanatci["sanatci_ismi"] 
+        else: sanatci = ""
         if sergi is not None: sergi = sergi["sergi_ismi"]
+        else: sergi = ""
         if musteri is not None: musteri = musteri["musteri_ismi"]
+        else: musteri = ""
         fiyat = str(eser["fiyat"])
         komisyon = str(eser["komisyon_orani"])
 
@@ -381,6 +389,10 @@ class Ekran(QMainWindow):
 
         self.eser_odak.show()
 
+    def sanatci_kaldirildi_mi(self):
+        if self.eser_odak.cmbSanatcilar.currentText() == "":
+            self.eser_odak.txtKomisyonOrani.clear()
+
     def durum_degisti(self, eser_id, secim):
         if secim == "Satışta":
             durum = True
@@ -394,8 +406,9 @@ class Ekran(QMainWindow):
             self.db.musteri_iptal(eser_id)
             self.db.eser_rezerve_iptal(eser_id, "Satılık değil")
             self.eser_odak.btnMusteri.setText("Rezerve et")
-        elif secim == "Rezerve": durum = False
-        self.eser_odak.cmbDurum.setCurrentText("Rezerve")
+        elif secim == "Rezerve": 
+            durum = False
+            self.eser_odak.cmbDurum.setCurrentText("Rezerve")
         self.eser_odak.txtFiyat.setEnabled(durum)
         self.eser_odak.txtKomisyonOrani.setEnabled(durum)
         
@@ -405,7 +418,6 @@ class Ekran(QMainWindow):
         if self.eser_odak.txtFiyat.isEnabled():
             # buton aktif, dolayısıyla satışta demektir
             try:
-                print(type(fiyat))
                 int(fiyat)
             except:
                 QMessageBox.warning(self, "Hata", "Fiyat bir doğal sayı olmalıdır.")
@@ -415,13 +427,17 @@ class Ekran(QMainWindow):
             fiyat = None   
 
         if komisyon_orani != "":
-            try:
-                if int(komisyon_orani) > 100:
-                    QMessageBox.warning(self, "Hata", "Komisyon oranı yüzde biçiminde olmalı.")
-                    return
-            except:
-                QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
-                return    
+            if self.eser_odak.txtFiyat.isEnabled() and self.eser_odak.cmbSanatcilar.currentData() is not None:
+                try:
+                    if int(komisyon_orani) > 100:
+                        QMessageBox.warning(self, "Hata", "Komisyon oranı yüzde biçiminde olmalı.")
+                        return
+                except:
+                    QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
+                    return   
+            else:
+                QMessageBox.warning(self, "Hata", "Komisyon oranı girebilmeniz için eserin bir sanatçısı olması ve satışta olması gerekir.")
+                return
                         
         # Yıl kontrolü: 
         try:
@@ -810,6 +826,7 @@ class EkleWidget(QWidget):
             # buton aktif, dolayısıyla satışta demektir
             try:
                 int(self.txtFiyat.text())
+                fiyat = self.txtFiyat.text()
             except:
                 QMessageBox.warning(self, "Hata", "Fiyat bir doğal sayı olmalıdır.")
                 return
@@ -848,13 +865,17 @@ class EkleWidget(QWidget):
 
         if komisyon_orani == "": komisyon_orani = None
         else:
-            try:
-                komisyon_orani = int(komisyon_orani)
-                if komisyon_orani > 100:
-                    QMessageBox.warning(self, "Hata", "Komisyon oranı yüzde biçiminde olmalı.")
+            if self.txtFiyat.isEnabled() and sanatci is not None:
+                try:
+                    komisyon_orani = int(komisyon_orani)
+                    if komisyon_orani > 100:
+                        QMessageBox.warning(self, "Hata", "Komisyon oranı yüzde biçiminde olmalı.")
+                        return
+                except:
+                    QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
                     return
-            except:
-                QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
+            else:
+                QMessageBox.warning(self, "Hata", "Komisyon oranı girebilmeniz için eserin bir sanatçısı olması ve satışta olması gerekir.")
                 return
 
 
@@ -992,7 +1013,15 @@ class SanatciOlustur(QWidget):
         self.isim = self.txtSanatciAdi.text()
         self.telefon = self.txtTelefon.text()
         self.email = self.txtEmail.text()
-        self.komisyon_orani = int(self.txtKomisyonOrani.text())
+        self.komisyon_orani = self.txtKomisyonOrani.text()
+
+        if self.komisyon_orani != "":
+            try:
+                self.komisyon_orani = int(self.txtKomisyonOrani.text())
+            except:
+                QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
+        else:
+            self.komisyon_orani = ""
 
         self.veri_gonderildi.emit(self.id, self.isim, self.telefon, self.email, self.komisyon_orani)
 
