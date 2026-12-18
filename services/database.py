@@ -110,11 +110,10 @@ class Database:
     def sanatcilari_getir(self):
         return self.sanatcilar.find()
 
-    def sanatci_ara(self, id):
+    def sanatci_ara(self, sorgu):
         return self.sanatcilar.find_one(
-            {"_id":id}
+            {"$or": [{"_id":sorgu}, {"sanatci_ismi":sorgu}]}
         )
-
 
     def musteri_iptal(self, eser_id):
         self.eserler.update_one({"_id": eser_id,}, {"$set": {"musteri": None}})
@@ -133,9 +132,9 @@ class Database:
         return self.musteriler.find()
 
 
-    def musteri_ara(self, id):
+    def musteri_ara(self, sorgu):
         return self.musteriler.find_one(
-            {"_id":id}
+            {"$or": [{"_id":sorgu}, {"musteri_ismi":sorgu}]}
         )
 
 

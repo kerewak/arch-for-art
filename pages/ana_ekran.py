@@ -99,7 +99,9 @@ class Ekran(QMainWindow):
         self.btnSanatciEkle.clicked.connect(lambda: self.pencere_ac(self.sanatci))
         self.btnMusteriEkle.clicked.connect(lambda: self.pencere_ac(self.musteri))
         self.btnZiyaretciEkle.clicked.connect(lambda: self.pencere_ac(self.ziyaretci))
-        
+
+
+
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
         self.btnAra.clicked.connect(self.arama_yapildi)
         completer_yap(self.cmbFiltre)
@@ -124,6 +126,11 @@ class Ekran(QMainWindow):
         self.musterileri_yukle(self.musteri)
         self.ziyaretcileri_yukle()
 
+        self.sergi.cmbSergiler.currentTextChanged.connect(lambda text: self.sergi_bilgisi_yukle(text))
+        self.sanatci.cmbSanatcilar.currentTextChanged.connect(lambda text: self.sanatci_bilgisi_yukle(text))
+        self.musteri.cmbMusteriler.currentTextChanged.connect(lambda text: self.musteri_bilgisi_yukle(text))
+                
+
         self.satis_grafik_yukle()
         self.ziyaret_grafik_yukle()
 
@@ -145,6 +152,52 @@ class Ekran(QMainWindow):
             return True
         except PermissionError:
             return False
+
+
+    def sergi_bilgisi_yukle(self, text):
+        self.sergi.txtSergiAd.clear()
+        self.sergi.btnR1.setChecked(True)
+        self.sergi.dateBaslangic.setDate(QDate.currentDate)
+        self.sergi.dateBitis.setDate(QDate.currentDate)
+
+        if text != "Yeni Sergi" and text != self.sergi.txtSergiAdi.text():
+            sergi = self.db.sergi_ara(text)
+            self.sergi.txtSergiAd.setText(sergi["sergi_ismi"])
+            self.sergi.btnR1.setChecked(True)
+            self.sergi.dateBaslangic.setDate(sergi["baslangic_tarihi"])
+            self.sergi.dateBitis.setDate(sergi["bitis_tarihi"])
+
+
+    def sanatci_bilgisi_yukle(self, text):
+        self.sanatci.txtSanatciAdi.clear()
+        self.sanatci.txtTelefon.clear()
+        self.sanatci.txtEmail.clear()
+        self.sanatci.txtKomisyonOrani.clear()
+
+        # Yeni sanatçı oluştuğunda cmbSanatcilar onu seçili hale getiriyor ve bu metot tetikleniyor, hala veritabanına kaydedilmediği için onun ismini 
+        # de koşula eklemeliyiz.
+        if text != "Yeni Sanatçı" and text != self.sanatci.txtSanatciAdi.text():
+            sanatci = self.db.sanatci_ara(text)
+            self.sanatci.txtSanatciAdi.setText(sanatci["sanatci_ismi"])
+            self.sanatci.txtTelefon.setText(sanatci["sanatci_telefon"])
+            self.sanatci.txtEmail.setText(sanatci["sanatci_email"])
+            self.sanatci.txtKomisyonOrani.setText(sanatci["komisyon_orani"])
+
+   
+
+
+    def musteri_bilgisi_yukle(self, text):
+        self.musteri.txtMusteriAdi.clear()
+        self.musteri.txtTelefon.clear()
+        self.musteri.txtEmail.clear()
+
+        if text != "Yeni Müşteri" and text != self.musteri.txtMusteriAdi.text():
+            musteri = self.db.musteri_ara(text)
+            self.musteri.txtMusteriAdi.setText(musteri["musteri_ismi"])
+            self.musteri.txtTelefon.setText(musteri["musteri_telefon"])
+            self.musteri.txtEmail.setText(musteri["musteri_email"])
+
+
         
 
     def ziyaretcileri_yukle(self):
@@ -449,6 +502,9 @@ class Ekran(QMainWindow):
         if self.eser_odak.txtEserIsmi.text() == "":
             QMessageBox.warning("self", "Hata", "Eser ismini giriniz.")
             return
+
+        if self.eser_odak.cmbSanatcilar.currentText() == "":
+            self.db.komisyon_orani_iptal(eser_id)
 
         self.eser_odak.txtFiyat_2.setText(fiyat)
         self.eser_odak.txtKomisyonOrani_2.setText(komisyon_orani)
@@ -999,7 +1055,7 @@ class MusteriOlustur(QWidget):
 
 
 class SanatciOlustur(QWidget):
-    veri_gonderildi = pyqtSignal(object, str, str, str, int)
+    veri_gonderildi = pyqtSignal(object, str, str, str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -1017,7 +1073,7 @@ class SanatciOlustur(QWidget):
 
         if self.komisyon_orani != "":
             try:
-                self.komisyon_orani = int(self.txtKomisyonOrani.text())
+                int(self.txtKomisyonOrani.text())
             except:
                 QMessageBox.warning(self, "Hata", "Komisyon oranı bir doğal sayı olmalı.")
         else:
