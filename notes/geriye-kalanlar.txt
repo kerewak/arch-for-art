@@ -15,13 +15,16 @@
 *Uygulama simgesi.
 
 
-Sanatçısı yoksa komisyon oranı da tanımlanmasın.
+Sanatçısı yoksa komisyon oranı da tanımlanmasın. (Yapıldı)
 
-Eser silinirken images klasöründeki resmi de silinecek.
+Eser silinirken images klasöründeki resmi de silinecek. (Yapıldı)
 
 
 Ayarlar ekranı yapılacak.
 
-ekran-eser-olustur: durum satışta olmadığı sürece fiyat line editi non-enabled olacak
+ekran-eser-olustur: durum satışta olmadığı sürece fiyat line editi non-enabled olacak (Yapıldı)
 
+
+
+Serginin renkleri yapılacak ve liste oluşturulurken eser isminin fontu sergideyse o renge göre gözükecek.
 sergi-olustur: eser seçili değilse eseri boşalt butonu non-enabled

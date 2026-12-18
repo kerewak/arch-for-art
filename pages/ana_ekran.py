@@ -447,15 +447,30 @@ class Ekran(QMainWindow):
             self.eser_odak.txtKomisyonOrani.clear()
 
     def durum_degisti(self, eser_id, secim):
+        eser = self.db.eser_bul(eser_id)
         if secim == "Satışta":
             durum = True
+            # eser fiyatı 0TL olsun ve komisyon 0 olsun ve veritabanına yazdırılsın.
+            # eğer rezerve durumundan satışta'ya geçildiyse var olan fiyat ve komisyon korunsun,
+            if eser["durum"] == "Rezerve":
+                pass
+            else:
+                self.db.varsayilan_eser_fiyat_komisyon(eser_id)
+                self.eser_odak.txtFiyat.setText("0")
+                self.eser_odak.txtKomisyonOrani.setText("0")
+                self.eser_odak.txtKomisyonOrani_2.setText("0")
+                self.eser_odak.txtFiyat_2.setText("0")
+
             self.db.musteri_iptal(eser_id)
             self.db.eser_rezerve_iptal(eser_id, "Satışta")
         elif secim == "Satılık değil":
             durum = False
             self.eser_odak.txtFiyat.clear()
+            self.eser_odak.txtKomisyonOrani.clear()
+            self.eser_odak.txtKomisyonOrani_2.setText("--")
             self.eser_odak.txtFiyat_2.setText("--")
             self.db.eser_fiyat_iptal(eser_id)
+            self.db.eser_komisyon_iptal(eser_id)
             self.db.musteri_iptal(eser_id)
             self.db.eser_rezerve_iptal(eser_id, "Satılık değil")
             self.eser_odak.btnMusteri.setText("Rezerve et")
@@ -479,7 +494,7 @@ class Ekran(QMainWindow):
         else:
             fiyat = None   
 
-        if komisyon_orani != "":
+        if komisyon_orani != "" and komisyon_orani != "0":
             if self.eser_odak.txtFiyat.isEnabled() and self.eser_odak.cmbSanatcilar.currentData() is not None:
                 try:
                     if int(komisyon_orani) > 100:

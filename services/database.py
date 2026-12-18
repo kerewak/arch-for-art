@@ -182,6 +182,12 @@ class Database:
         self.eserler.delete_one({"_id":eser_id})
 
 
+    def varsayilan_eser_fiyat_komisyon(self, eser_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set": {"fiyat": "0", "komisyon_orani": "0"}})
+
+    def eser_komisyon_iptal(self, eser_id):
+        self.eserler.update_one({"_id": eser_id}, {"$set": {"komisyon_orani": ""}})
+
     def eser_fiyat_iptal(self, eser_id):
         self.eserler.update_one({"_id": eser_id}, {"$set": {"fiyat": ""}})
 
