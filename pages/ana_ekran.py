@@ -104,7 +104,7 @@ class Ekran(QMainWindow):
 
         self.listEser.itemDoubleClicked.connect(self.cift_tiklandi)
         self.btnAra.clicked.connect(self.arama_yapildi)
-        completer_yap(self.cmbFiltre)
+
         #self.btnPaketYukle.clicked.connect(self.eser_verisi_ekle)
         #self.btnPaketIndir.clicked.connect(self.eser_verisi_indir)
 
@@ -130,7 +130,7 @@ class Ekran(QMainWindow):
         self.sanatci.cmbSanatcilar.currentTextChanged.connect(lambda text: self.sanatci_bilgisi_yukle(text))
         self.musteri.cmbMusteriler.currentTextChanged.connect(lambda text: self.musteri_bilgisi_yukle(text))
                 
-
+        self.cmbFiltre.setCurrentText("Tümü")
         self.satis_grafik_yukle()
         self.ziyaret_grafik_yukle()
 
@@ -157,15 +157,16 @@ class Ekran(QMainWindow):
     def sergi_bilgisi_yukle(self, text):
         self.sergi.txtSergiAd.clear()
         self.sergi.btnR1.setChecked(True)
-        self.sergi.dateBaslangic.setDate(QDate.currentDate)
-        self.sergi.dateBitis.setDate(QDate.currentDate)
+        self.sergi.dateBaslangic.setDate(QDate.currentDate())
+        self.sergi.dateBitis.setDate(QDate.currentDate())
 
-        if text != "Yeni Sergi" and text != self.sergi.txtSergiAdi.text():
+        if text != "Yeni Sergi" and text != self.sergi.txtSergiAd.text():
             sergi = self.db.sergi_ara(text)
-            self.sergi.txtSergiAd.setText(sergi["sergi_ismi"])
-            self.sergi.btnR1.setChecked(True)
-            self.sergi.dateBaslangic.setDate(sergi["baslangic_tarihi"])
-            self.sergi.dateBitis.setDate(sergi["bitis_tarihi"])
+            if sergi is not None:
+                self.sergi.txtSergiAd.setText(sergi["sergi_ismi"])
+                self.sergi.btnR1.setChecked(True)
+                self.sergi.dateBaslangic.setDate(sergi["baslangic_tarihi"])
+                self.sergi.dateBitis.setDate(sergi["bitis_tarihi"])
 
 
     def sanatci_bilgisi_yukle(self, text):
@@ -359,7 +360,9 @@ class Ekran(QMainWindow):
 
     def arama_yapildi(self):
         sorgu = self.txtAra.text()
-        self.listeyi_olustur(self.db.eser_ara(sorgu))
+        secim = self.cmbFiltre.currentText()
+        self.listeyi_olustur(self.db.eser_ara(sorgu, secim))
+
 
 
     def eser_kaydet(self, yol, eser_ismi, tur, yil, sanatci, sergi, durum, fiyat, komisyon_orani, aciklama):
@@ -454,7 +457,7 @@ class Ekran(QMainWindow):
             # eğer rezerve durumundan satışta'ya geçildiyse var olan fiyat ve komisyon korunsun,
             if eser["durum"] == "Rezerve":
                 pass
-            else:
+            if eser["durum"] == "Satılık değil":
                 self.db.varsayilan_eser_fiyat_komisyon(eser_id)
                 self.eser_odak.txtFiyat.setText("0")
                 self.eser_odak.txtKomisyonOrani.setText("0")
@@ -492,7 +495,7 @@ class Ekran(QMainWindow):
                 return
 
         else:
-            fiyat = None   
+            fiyat = ""   
 
         if komisyon_orani != "" and komisyon_orani != "0":
             if self.eser_odak.txtFiyat.isEnabled() and self.eser_odak.cmbSanatcilar.currentData() is not None:
@@ -533,8 +536,8 @@ class Ekran(QMainWindow):
             "fiyat": fiyat,
             "komisyon_orani": self.eser_odak.txtKomisyonOrani.text(),
         }
-        if sergi_id != self.eser_odak.cmbSergiler.currentData:
-            self.db.esere_sergi_ata(eser_id, sergi_id)
+        if sergi_id != self.eser_odak.cmbSergiler.currentData():
+            self.db.esere_sergi_ata(eser_id, self.eser_odak.cmbSergiler.currentData())
             self.sergileri_listeye_yukle()
 
         self.db.eserler.update_one(
@@ -543,6 +546,7 @@ class Ekran(QMainWindow):
         )
 
         self.eserleri_yukle()
+        self.sanatcilari_listeye_yukle()
         self.listeyi_olustur(self.db.eserleri_getir())
 
 
@@ -1023,6 +1027,7 @@ class SergiOlustur(QWidget):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "sergi-olustur.ui", self)
         self.cmbSergiler.addItem("Yeni Sergi", None)
+        self.cmbSergiler.setCurrentText("Yeni Sergi")
         self.btnKaydet.clicked.connect(self.kaydet)
         self.renkler = {self.btnR1:(0,50,100), self.btnR2:(0,25,60), self.btnR3:(0,30,0), self.btnR4:(21,0,0), self.btnR5:(0,0,10)}
         completer_yap(self.cmbSergiler)
@@ -1057,6 +1062,7 @@ class MusteriOlustur(QWidget):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "musteri-olustur.ui", self)
         self.cmbMusteriler.addItem("Yeni Müşteri", None)
+        self.cmbMusteriler.setCurrentText("Yeni Müşteri")
         completer_yap(self.cmbMusteriler)
         self.btnKaydet.clicked.connect(self.kaydet)
 
@@ -1076,6 +1082,7 @@ class SanatciOlustur(QWidget):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "sanatci-olustur.ui", self)
         self.cmbSanatcilar.addItem("Yeni Sanatçı", None)
+        self.cmbSanatcilar.setCurrentText("Yeni Sanatçı")
         self.btnKaydet.clicked.connect(self.kaydet)
         completer_yap(self.cmbSanatcilar)
 

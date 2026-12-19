@@ -166,13 +166,16 @@ class Database:
         self.eserler.update_one({"_id": eser_id,}, {"$set": {"komisyon_orani": ""}})
     
 
-    def eser_ara(self, sorgu):
-        if sorgu:
-            return list(self.eserler.find(
-                {"eser_ismi": {"$regex": sorgu}}
-            ))
-        return list(self.eserleri_getir())
-
+    def eser_ara(self, sorgu, secim):
+        filtre = {}
+        if secim == "Sergiler":
+            filtre["sergi"] = {"$ne": None}
+        if sorgu != "":
+            filtre["eser_ismi"] = {"$regex": sorgu}
+        print(secim, sorgu)
+        print(filtre)
+        return list(self.eserler.find(filtre))
+            
 
     def eser_bul(self,eser_id):
         return self.eserler.find_one({"_id":eser_id})
@@ -212,9 +215,11 @@ class Database:
     def sergideki_eserleri_getir(self, sergi_id):
         return [e.get("eser_ismi") for e in self.eserler.find({"sergi":sergi_id}, {"eser_ismi":1, "_id":0})]
 
+    def sergilerdeki_eserleri_getir(self):
+        return self.eserler.find({"sergi": {"$ne": None}})
+
     def eserleri_getir(self):
         return list(self.db.eserler.find({"durum": {"$ne": "Satildi"}}))
-
 
     def eser_ekle(self, eser):
         self.db.eserler.insert_one(eser)

@@ -1,0 +1,11 @@
+*Eser listesinde tümü / yalnız sergililer filtrelemesi.
+*Tablo listelerde seçili satırı silebilme özelliği.
+*Sergiyi boşaltma özelliği.
+*Serginin renkleri düzenlenecek.
+*Ayarlar ekranı yapılacak.
+
+
+
+*Listelerin tasarımı yapılacak.
+*Font ve yazıların tasarımı yapılacak.
+*Uygulama simgesi yapılacak.

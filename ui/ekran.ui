@@ -24,7 +24,7 @@
        <string notr="true"/>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
@@ -153,11 +153,21 @@ margin: 0px;
                 <string notr="true">margin:0px;padding:0px;</string>
                </property>
                <property name="editable">
-                <bool>true</bool>
+                <bool>false</bool>
                </property>
                <property name="insertPolicy">
                 <enum>QComboBox::NoInsert</enum>
                </property>
+               <item>
+                <property name="text">
+                 <string>Tümü</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Sergiler</string>
+                </property>
+               </item>
               </widget>
              </item>
              <item>
