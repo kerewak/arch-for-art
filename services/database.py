@@ -141,6 +141,9 @@ class Database:
     def sergi_ekle(self, sergi):
         self.sergiler.insert_one(sergi)
 
+    def sergi_bosalt(self, sergi):
+        self.eserler.update_many({"sergi": sergi}, {"$set": {"sergi": None}})
+
     def sergi_guncelle(self, id, degerler):
         self.sergiler.update_one({"_id":id}, {"$set":degerler})
 

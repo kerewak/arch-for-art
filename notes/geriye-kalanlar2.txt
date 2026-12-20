@@ -1,6 +1,5 @@
-*Eser listesinde tümü / yalnız sergililer filtrelemesi.
+*Eser listesinde tümü / yalnız sergililer filtrelemesi. (Yapıldı)
 *Tablo listelerde seçili satırı silebilme özelliği.
-*Sergiyi boşaltma özelliği.
 *Serginin renkleri düzenlenecek.
 *Ayarlar ekranı yapılacak.
 

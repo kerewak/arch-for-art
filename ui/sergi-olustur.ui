@@ -60,7 +60,21 @@ QDateEdit{
     background-color: #252f38
 }
 
-QRadioButton {
+QRadioButton::indicator {
+	width: 16px;
+	height: 16px;
+	border-radius:16px;
+	border: 2px solid grey;
+}
+
+#btnR1::indicator{background-color: #EF2929}
+#btnR2::indicator{background-color:#FCE94F}
+#btnR3::indicator{background-color:#8AE234}
+#btnR4::indicator{background-color:#34E2E2}
+#btnR5::indicator{background-color:#AD7FA8}
+
+QRadioButton::indicator:checked {
+	border: 2px solid white;
 }
 
 #btnKaydet , #btnBosalt{
@@ -163,19 +177,6 @@ QRadioButton {
            </widget>
           </item>
           <item>
-           <widget class="QRadioButton" name="btnR5">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>40</height>
-             </size>
-            </property>
-            <property name="text">
-             <string>Renk5</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QRadioButton" name="btnR4">
             <property name="minimumSize">
              <size>
@@ -185,6 +186,19 @@ QRadioButton {
             </property>
             <property name="text">
              <string>Renk4</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="btnR5">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>40</height>
+             </size>
+            </property>
+            <property name="text">
+             <string>Renk5</string>
             </property>
            </widget>
           </item>
@@ -215,8 +229,7 @@ QRadioButton {
        <item>
         <widget class="QDateEdit" name="dateBitis">
          <property name="styleSheet">
-          <string notr="true">
-</string>
+          <string notr="true"/>
          </property>
         </widget>
        </item>
@@ -224,13 +237,6 @@ QRadioButton {
      </item>
      <item>
       <layout class="QHBoxLayout" name="horizontalLayout_3">
-       <item>
-        <widget class="QPushButton" name="btnBosalt">
-         <property name="text">
-          <string>Eserleri Boşalt</string>
-         </property>
-        </widget>
-       </item>
        <item>
         <widget class="QPushButton" name="btnKaydet">
          <property name="text">

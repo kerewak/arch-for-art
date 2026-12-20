@@ -164,9 +164,9 @@ class Ekran(QMainWindow):
             sergi = self.db.sergi_ara(text)
             if sergi is not None:
                 self.sergi.txtSergiAd.setText(sergi["sergi_ismi"])
-                self.sergi.btnR1.setChecked(True)
-                self.sergi.dateBaslangic.setDate(sergi["baslangic_tarihi"])
-                self.sergi.dateBitis.setDate(sergi["bitis_tarihi"])
+                self.sergi.btnR1.setChecked(True) 
+                self.sergi.dateBaslangic.setDate(QDate.fromString(sergi["baslangic_tarihi"], "dd-MM-yy"))
+                self.sergi.dateBitis.setDate(QDate.fromString(sergi["bitis_tarihi"], "dd-MM-yy"))
 
 
     def sanatci_bilgisi_yukle(self, text):
@@ -179,10 +179,11 @@ class Ekran(QMainWindow):
         # de koşula eklemeliyiz.
         if text != "Yeni Sanatçı" and text != self.sanatci.txtSanatciAdi.text():
             sanatci = self.db.sanatci_ara(text)
-            self.sanatci.txtSanatciAdi.setText(sanatci["sanatci_ismi"])
-            self.sanatci.txtTelefon.setText(sanatci["sanatci_telefon"])
-            self.sanatci.txtEmail.setText(sanatci["sanatci_email"])
-            self.sanatci.txtKomisyonOrani.setText(sanatci["komisyon_orani"])
+            if sanatci is not None:
+                self.sanatci.txtSanatciAdi.setText(sanatci["sanatci_ismi"])
+                self.sanatci.txtTelefon.setText(sanatci["sanatci_telefon"])
+                self.sanatci.txtEmail.setText(sanatci["sanatci_email"])
+                self.sanatci.txtKomisyonOrani.setText(sanatci["komisyon_orani"])
 
    
 
@@ -194,9 +195,10 @@ class Ekran(QMainWindow):
 
         if text != "Yeni Müşteri" and text != self.musteri.txtMusteriAdi.text():
             musteri = self.db.musteri_ara(text)
-            self.musteri.txtMusteriAdi.setText(musteri["musteri_ismi"])
-            self.musteri.txtTelefon.setText(musteri["musteri_telefon"])
-            self.musteri.txtEmail.setText(musteri["musteri_email"])
+            if musteri is not None:
+                self.musteri.txtMusteriAdi.setText(musteri["musteri_ismi"])
+                self.musteri.txtTelefon.setText(musteri["musteri_telefon"])
+                self.musteri.txtEmail.setText(musteri["musteri_email"])
 
 
         
@@ -347,7 +349,14 @@ class Ekran(QMainWindow):
             "baslangic_tarihi" : baslangic_tarihi,
             "bitis_tarihi" : bitis_tarihi,
         }
-        if id is None:
+
+        if sergi_ad == "":
+            QMessageBox.warning(self, "Hata", "Serginin ismini giriniz.")
+            return
+
+        # tarih kontrolü
+
+        if id == "Yeni Sergi":
             self.db.sergi_ekle(degerler)
         else:
             self.db.sergi_guncelle(id, degerler)
@@ -355,6 +364,7 @@ class Ekran(QMainWindow):
         self.sergileri_yukle(self.ekle)
         self.sergileri_yukle(self.sergi)
         self.sergileri_listeye_yukle()
+        self.listeyi_olustur(self.db.eserleri_getir())
         self.sergi.hide()
         
 
@@ -1029,11 +1039,11 @@ class SergiOlustur(QWidget):
         self.cmbSergiler.addItem("Yeni Sergi", None)
         self.cmbSergiler.setCurrentText("Yeni Sergi")
         self.btnKaydet.clicked.connect(self.kaydet)
-        self.renkler = {self.btnR1:(0,50,100), self.btnR2:(0,25,60), self.btnR3:(0,30,0), self.btnR4:(21,0,0), self.btnR5:(0,0,10)}
+        self.renkler = {self.btnR1:(239, 41, 41), self.btnR2:(252, 233, 79), self.btnR3:(138, 226, 52), self.btnR4:(52, 226, 226), self.btnR5:(173, 127, 168)}
         completer_yap(self.cmbSergiler)
 
     def kaydet(self):
-        self.id = self.cmbSergiler.currentData()
+        self.id = self.cmbSergiler.currentText()
         self.sergi_ad = self.txtSergiAd.text()
         for renk in self.renkler: 
             if renk.isChecked():
