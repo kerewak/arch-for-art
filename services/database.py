@@ -107,6 +107,10 @@ class Database:
     def sanatci_guncelle(self, id, degerler):
         self.sanatcilar.update_one({"_id":id}, {"$set":degerler})
 
+    def sanatci_sil(self, sanatci_id):
+        self.eserler.update_many({"sanatci": sanatci_id}, {"$set": {"sanatci": None, "komisyon_orani": ""}})
+        self.sanatcilar.delete_one({"_id":sanatci_id})
+            
     def sanatcilari_getir(self):
         return self.sanatcilar.find()
 
@@ -117,6 +121,10 @@ class Database:
 
     def musteri_iptal(self, eser_id):
         self.eserler.update_one({"_id": eser_id,}, {"$set": {"musteri": None}})
+
+    def musteri_sil(self, musteri_id):
+        self.eserler.update_many({"musteri": musteri_id}, {"$set": {"musteri": None, "durum": "Satışta", "fiyat": "0"}})
+        self.musteriler.delete_one({"_id": musteri_id})
 
     def musteri_ekle(self, musteri):
         self.musteriler.insert_one(musteri)
@@ -141,8 +149,9 @@ class Database:
     def sergi_ekle(self, sergi):
         self.sergiler.insert_one(sergi)
 
-    def sergi_bosalt(self, sergi):
-        self.eserler.update_many({"sergi": sergi}, {"$set": {"sergi": None}})
+    def sergi_sil(self, sergi_id):
+        self.eserler.update_many({"sergi": sergi_id}, {"$set": {"sergi": None}})
+        self.sergiler.delete_one({"_id": sergi_id})
 
     def sergi_guncelle(self, id, degerler):
         self.sergiler.update_one({"_id":id}, {"$set":degerler})

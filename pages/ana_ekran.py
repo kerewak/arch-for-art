@@ -3,9 +3,9 @@ from datetime import datetime, timedelta
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView, QSizePolicy
+    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView, QSizePolicy, QShortcut
 )
-from PyQt5.QtGui import QPixmap, QColor
+from PyQt5.QtGui import QPixmap, QColor, QKeySequence
 
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
@@ -133,6 +133,62 @@ class Ekran(QMainWindow):
         self.cmbFiltre.setCurrentText("Tümü")
         self.satis_grafik_yukle()
         self.ziyaret_grafik_yukle()
+
+        QShortcut(QKeySequence(Qt.Key.Key_Delete), self.liste,  activated=self.eser_sil)
+        QShortcut(QKeySequence(Qt.Key.Key_Delete), self.tablo,  activated=self.eser_sil)
+        QShortcut(QKeySequence(Qt.Key.Key_Delete), self.tablo4, activated=self.sanatci_sil)
+        QShortcut(QKeySequence(Qt.Key.Key_Delete), self.tablo5, activated=self.musteri_sil)
+        QShortcut(QKeySequence(Qt.Key.Key_Delete), self.tablo6, activated=self.sergi_sil)
+
+
+    def secili_id(self, tablo):
+        row = tablo.currentRow()
+        if row < 0:
+            return None
+        item = tablo.item(row, 0)
+        if item is None:
+            return None
+        return item.data(Qt.UserRole)
+
+
+    def eser_sil(self):
+        eser_id = self.secili_id(self.tablo)
+        if eser_id is None:
+            return
+        if QMessageBox.question(self, "Sil", "Seçili eser silinsin mi?") == QMessageBox.Yes:
+            self.db.eser_sil(eser_id)
+            self.listeyi_olustur(self.db.eserleri_getir())
+            self.eserleri_yukle()
+
+    def sanatci_sil(self):
+        sanatci_id = self.secili_id(self.tablo4)
+        if sanatci_id is None:
+            return
+        if QMessageBox.question(self, "Sil", "Seçili sanatçı silinsin mi?") == QMessageBox.Yes:
+            self.db.sanatci_sil(sanatci_id)
+            self.sanatcilari_listeye_yukle()
+            self.eserleri_yukle()
+
+    
+    def musteri_sil(self):
+        musteri_id = self.secili_id(self.tablo5)
+        if musteri_id is None:
+            return
+        if QMessageBox.question(self, "Sil", "Seçili müşteri silinsin mi?") == QMessageBox.Yes:
+            self.db.musteri_sil(musteri_id)
+            self.musterileri_listeye_yukle()
+            self.eserleri_yukle()
+
+    def sergi_sil(self):
+        sergi_id = self.secili_id(self.tablo6)
+        if sergi_id is None:
+            return
+        if QMessageBox.question(self, "Sil", "Seçili sergi silinsin mi?") == QMessageBox.Yes:
+            self.db.sergi_sil(sergi_id)
+            self.sergileri_listeye_yukle()
+            self.listeyi_olustur(self.db.eserleri_getir())
+            self.eserleri_yukle()
+
 
 
     #liste display

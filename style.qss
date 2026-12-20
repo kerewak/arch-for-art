@@ -30,7 +30,7 @@ QFrame#frame, QListWidget#listEser, #page1, #page2, #page3, #page4, #page5, #pag
     background-color:#252f38;
 }
 
-#btnEserEkle, #btnMusteriEkle, #btnSanatciEkle, #btnSergiEkle, #btnZiyaretciEkle, #btnAyarlar {
+#btnEserEkle, #btnMusteriEkle, #btnSanatciEkle, #btnSergiEkle, #btnZiyaretciEkle, #btnSil, #btnAyarlar {
     background-color: #1a232a;
     color: white;
     padding: 10px 10px;
