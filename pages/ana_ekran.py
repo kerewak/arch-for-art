@@ -637,11 +637,13 @@ class Ekran(QMainWindow):
             )
             self.tablo.setRowCount(len(eserler))
             for satir, eser in enumerate(eserler):
-                sergi   = eser["sergi"]
-                sanatci = eser["sanatci"]
-                sergi   = self.db.sergi_ara(eser["sergi"])["sergi_ismi"] if sergi is not None else "--"
-                sanatci = self.db.sanatci_ara(eser["sanatci"])["sanatci_ismi"] if sanatci is not None else "--"
-                degerler = [eser["eser_ismi"], eser["tur"], eser["yil"], sergi, sanatci, eser["durum"], eser["fiyat"], eser["aciklama"]]
+                sergi    = eser["sergi"]
+                sanatci  = eser["sanatci"]
+                sergi    = self.db.sergi_ara(eser["sergi"])["sergi_ismi"] if sergi is not None else "--"
+                sanatci  = self.db.sanatci_ara(eser["sanatci"])["sanatci_ismi"] if sanatci is not None else "--"
+                fiyat    = eser["fiyat"] if eser["fiyat"] is not None else "--"
+                aciklama = eser["aciklama"] if eser["aciklama"] != "" else "--"
+                degerler = [eser["eser_ismi"], eser["tur"], eser["yil"], sergi, sanatci, eser["durum"], fiyat, aciklama]
 
                 for sutun, deger in enumerate(degerler):
                     self.tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))

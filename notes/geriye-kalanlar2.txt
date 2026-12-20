@@ -1,6 +1,6 @@
 *Eser listesinde tümü / yalnız sergililer filtrelemesi. (Yapıldı)
 *Tablo listelerde seçili satırı silebilme özelliği.
-*Serginin renkleri düzenlenecek.
+*Serginin renkleri düzenlenecek. (Yapıldı)
 *Ayarlar ekranı yapılacak.
 
 
