@@ -1,0 +1,78 @@
+{
+    "eserler":[
+        {
+            "yol": "Girl_with_a_Pearl_Earring.jpg",
+            "eser_ismi": "İnci Küpeli Kız",
+            "tur": "Tablo",
+            "yil": "1665",
+            "sanatci": 1,
+            "sergi": null,
+            "durum": "Satılık değil",
+            "fiyat": "",
+            "komisyon_orani": "",
+            "aciklama": "",
+            "musteri": null      
+        },
+        {
+            "yol": "kaplumbaga_terbiyecisi.jpeg",
+            "eser_ismi": "Kaplumbağa Terbiyecisi",
+            "tur": "Tablo",
+            "yil": "1907",
+            "sanatci": "Osman Hamdi Bey id'si",
+            "sergi": null,
+            "durum": "Satılık değil",
+            "fiyat": "",
+            "komisyon_orani": "",
+            "aciklama": "",
+            "musteri": null      
+        },
+        {
+            "yol": "fog_voisins",
+            "eser_ismi": "Fog, voisins",
+            "tur": "Tablo",
+            "yil": "1874",
+            "sanatci": "Alfred Sisley id'si",
+            "sergi": null,
+            "durum": "Satılık değil",
+            "fiyat": "",
+            "komisyon_orani": "",
+            "aciklama": "",
+            "musteri": null      
+        }
+    ],
+    "sanatcilar": [
+        {
+            "_id": 1,
+            "sanatci_ismi": "Johannex Vermeer",
+            "sanatci_telefon": "--",
+            "sanatci_email": "--",
+            "komisyon_orani": "--" 
+        },
+        {
+            "_id": 2,
+            "sanatci_ismi": "Osman Hamdi Bey",
+            "sanatci_telefon": "--",
+            "sanatci_email": "--",
+            "komisyon_orani": "--" 
+        },
+        {
+            "_id": 3,
+            "sanatci_ismi": "Alfred Sisley",
+            "sanatci_telefon": "--",
+            "sanatci_email": "--",
+            "komisyon_orani": "--" 
+        }
+    ],
+    "sergiler": [
+        {
+            "_id": 1,
+            "sergi_ismi": "Empresyonizm",
+            "renk": [0, 0, 0],
+            "baslangic_tarihi": "31.12.2026",
+            "bitis_tarihi": "31.12.2026"
+
+        }
+    ]
+
+    
+}

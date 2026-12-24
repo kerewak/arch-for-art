@@ -156,6 +156,7 @@ class Ekran(QMainWindow):
         if eser_id is None:
             return
         if QMessageBox.question(self, "Sil", "Seçili eser silinsin mi?") == QMessageBox.Yes:
+            self.resmi_klasorden_sil(data)
             self.db.eser_sil(eser_id)
             self.listeyi_olustur(self.db.eserleri_getir())
             self.eserleri_yukle()
