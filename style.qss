@@ -42,6 +42,13 @@ QListWidget#listEser{
     color: white;
 }
 
+QListWidget::item:selected {
+    background: transparent;
+}
+
+QListWidget::item:selected:!active {
+    background: transparent;
+}
 
 QTableWidget::item:selected {
     background-color:  #446d92;

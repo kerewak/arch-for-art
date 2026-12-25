@@ -3,4 +3,8 @@ PyQt kütüphanesi ile Python dilinde yazılacak.
 
 Arch/Archive for art
 
-Görsel Programlama dersim için yaptığım sanat galerisi yönetimi uygulamam.
+Görsel Programlama dersim için yaptığım sanat galerisi yönetimi uygulaması. 
+
+
+
+

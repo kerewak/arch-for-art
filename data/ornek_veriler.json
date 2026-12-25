@@ -1,7 +1,7 @@
 {
     "eserler":[
         {
-            "yol": "Girl_with_a_Pearl_Earring.jpg",
+            "yol": "images/girl_with_a_perl_earring.jpg",
             "eser_ismi": "İnci Küpeli Kız",
             "tur": "Tablo",
             "yil": "1665",
@@ -14,11 +14,11 @@
             "musteri": null      
         },
         {
-            "yol": "kaplumbaga_terbiyecisi.jpeg",
+            "yol": "images/kaplumbaga_terbiyecisi.jpeg",
             "eser_ismi": "Kaplumbağa Terbiyecisi",
             "tur": "Tablo",
             "yil": "1907",
-            "sanatci": "Osman Hamdi Bey id'si",
+            "sanatci": 2,
             "sergi": null,
             "durum": "Satılık değil",
             "fiyat": "",
@@ -27,12 +27,12 @@
             "musteri": null      
         },
         {
-            "yol": "fog_voisins",
+            "yol": "images/fog_voisins.jpg",
             "eser_ismi": "Fog, voisins",
             "tur": "Tablo",
             "yil": "1874",
-            "sanatci": "Alfred Sisley id'si",
-            "sergi": null,
+            "sanatci": 3,
+            "sergi": 1,
             "durum": "Satılık değil",
             "fiyat": "",
             "komisyon_orani": "",
@@ -67,7 +67,7 @@
         {
             "_id": 1,
             "sergi_ismi": "Empresyonizm",
-            "renk": [0, 0, 0],
+            "renk": [173, 127, 168],
             "baslangic_tarihi": "31.12.2026",
             "bitis_tarihi": "31.12.2026"
 

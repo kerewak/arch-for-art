@@ -1,7 +1,10 @@
 from pymongo import MongoClient
 from datetime import datetime, timedelta
-URI = "mongodb+srv://keremakdeniz78_db_user:2HceRvfRcr9YUc5B@cluster0.vzuvesr.mongodb.net/"
+from pathlib import Path 
+import json
 
+URI = "mongodb+srv://keremakdeniz78_db_user:2HceRvfRcr9YUc5B@cluster0.vzuvesr.mongodb.net/"
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "ornek_veriler.json"
 
 class Database:
     def __init__(self):
@@ -36,6 +39,13 @@ class Database:
                     {"_id":5, "sergi_ismi":"Sergi_5", "renk":(0, 0, 0)},
                 ])'''
 
+                veri = json.loads((DATA_FILE).read_text(encoding="utf-8"))
+                
+                for i in ("sergiler", "sanatcilar", "eserler"):
+                    belgeler = veri.get(i, [])
+                    if belgeler:
+                        self.db[i].insert_many(belgeler)
+                    
             
 
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default

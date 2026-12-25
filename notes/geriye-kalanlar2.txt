@@ -12,3 +12,6 @@
 
 
 Sanatçı ve müşteri listelerini alfabetik olarak sırala.
+
+Kullanıcı adını düzelt.
+Sergi seçilince renk seçimini yap.
