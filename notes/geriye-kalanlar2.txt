@@ -1,5 +1,5 @@
 *Eser listesinde tümü / yalnız sergililer filtrelemesi. (Yapıldı)
-*Tablo listelerde seçili satırı silebilme özelliği.
+*Tablo listelerde seçili satırı silebilme özelliği. (Yapıldı)
 *Serginin renkleri düzenlenecek. (Yapıldı)
 *Ayarlar ekranı yapılacak.
 
@@ -8,3 +8,7 @@
 *Listelerin tasarımı yapılacak.
 *Font ve yazıların tasarımı yapılacak.
 *Uygulama simgesi yapılacak.
+
+
+
+Sanatçı ve müşteri listelerini alfabetik olarak sırala.

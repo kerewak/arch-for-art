@@ -42,12 +42,11 @@ QListWidget#listEser{
     color: white;
 }
 
-#tablo, #tablo2, #tablo4, #tablo5, #tablo6 {
+
+QTableWidget::item:selected {
+    background-color:  #446d92;
 }
 
-
-#tablo3 {
-}
 
 
 QLabel#lblOturum {

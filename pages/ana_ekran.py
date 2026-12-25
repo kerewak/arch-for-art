@@ -3,7 +3,8 @@ from datetime import datetime, timedelta
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView, QSizePolicy, QShortcut
+    QApplication, QMainWindow, QWidget, QMessageBox, QTableWidgetItem, QFileDialog, QCompleter, QHeaderView, QSizePolicy, QShortcut,
+    QAbstractItemView
 )
 from PyQt5.QtGui import QPixmap, QColor, QKeySequence
 
@@ -156,7 +157,7 @@ class Ekran(QMainWindow):
         if eser_id is None:
             return
         if QMessageBox.question(self, "Sil", "Seçili eser silinsin mi?") == QMessageBox.Yes:
-            self.resmi_klasorden_sil(data)
+            self.resmi_klasorden_sil(eser_id)
             self.db.eser_sil(eser_id)
             self.listeyi_olustur(self.db.eserleri_getir())
             self.eserleri_yukle()
@@ -199,6 +200,8 @@ class Ekran(QMainWindow):
     def tablo_stretch(self, *tablolar):
         for tablo in tablolar:
             tablo.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            tablo.verticalHeader().setVisible(False)
+            tablo.setSelectionBehavior(QAbstractItemView.SelectRows)
 
 
     def resmi_klasorden_sil(self, eser_id):
