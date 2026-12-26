@@ -127,6 +127,9 @@ class Ekran(QMainWindow):
         self.musterileri_yukle(self.musteri)
         self.ziyaretcileri_yukle()
 
+        self.sergi_renk_paleti = {"[239, 41, 41]" : self.sergi.btnR1, "[252, 233, 79]" : self.sergi.btnR2, "[138, 226, 52]": self.sergi.btnR3,
+                                  "[52, 226, 226]": self.sergi.btnR4, "[173, 127, 168]": self.sergi.btnR5, }
+        
         self.sergi.cmbSergiler.currentTextChanged.connect(lambda text: self.sergi_bilgisi_yukle(text))
         self.sanatci.cmbSanatcilar.currentTextChanged.connect(lambda text: self.sanatci_bilgisi_yukle(text))
         self.musteri.cmbMusteriler.currentTextChanged.connect(lambda text: self.musteri_bilgisi_yukle(text))
@@ -224,7 +227,8 @@ class Ekran(QMainWindow):
             sergi = self.db.sergi_ara(text)
             if sergi is not None:
                 self.sergi.txtSergiAd.setText(sergi["sergi_ismi"])
-                self.sergi.btnR1.setChecked(True) 
+                btn = self.sergi_renk_paleti[f"{sergi["renk"]}"]
+                btn.setChecked(True)
                 self.sergi.dateBaslangic.setDate(QDate.fromString(sergi["baslangic_tarihi"], "dd-MM-yy"))
                 self.sergi.dateBitis.setDate(QDate.fromString(sergi["bitis_tarihi"], "dd-MM-yy"))
 
@@ -552,6 +556,7 @@ class Ekran(QMainWindow):
             self.eser_odak.cmbDurum.setCurrentText("Rezerve")
         self.eser_odak.txtFiyat.setEnabled(durum)
         self.eser_odak.txtKomisyonOrani.setEnabled(durum)
+        self.eserleri_yukle()
         
     def kaydet(self, eser_id, sergi_id):
         fiyat = self.eser_odak.txtFiyat.text()
