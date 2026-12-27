@@ -164,6 +164,7 @@ class Ekran(QMainWindow):
             self.db.eser_sil(eser_id)
             self.listeyi_olustur(self.db.eserleri_getir())
             self.eserleri_yukle()
+            self.sergileri_listeye_yukle()
 
     def sanatci_sil(self):
         sanatci_id = self.secili_id(self.tablo4)

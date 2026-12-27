@@ -27,12 +27,51 @@
             "musteri": null      
         },
         {
-            "yol": "images/fog_voisins.jpg",
-            "eser_ismi": "Sis, Voisins",
+            "yol": "images/impression-sunrise.jpg",
+            "eser_ismi": "İzlenim: Gündoğumu",
             "tur": "Tablo",
-            "yil": "1874",
+            "yil": "1872",
             "sanatci": 3,
             "sergi": 1,
+            "durum": "Satılık değil",
+            "fiyat": "",
+            "komisyon_orani": "",
+            "aciklama": "",
+            "musteri": null      
+        },
+        {
+            "yol": "images/fog_voisins.jpg",
+            "eser_ismi": "Voisins'de Sis",
+            "tur": "Tablo",
+            "yil": "1874",
+            "sanatci": 4,
+            "sergi": 1,
+            "durum": "Satılık değil",
+            "fiyat": "",
+            "komisyon_orani": "",
+            "aciklama": "",
+            "musteri": null      
+        }, 
+        {
+            "yol": "images/spring_still_life.jpg",
+            "eser_ismi": "Bahar Natürmortu 3",
+            "tur": "Tablo",
+            "yil": "2002",
+            "sanatci": 5,
+            "sergi": 2,
+            "durum": "Satılık değil",
+            "fiyat": "",
+            "komisyon_orani": "",
+            "aciklama": "",
+            "musteri": null      
+        },
+        {
+            "yol": "images/still_life_with_bottle.jpeg",
+            "eser_ismi": "Şişe, Sürahi, Ekmek ve Şaraplı Natürmort",
+            "tur": "Tablo",
+            "yil": "1862",
+            "sanatci": 3,
+            "sergi": 2,
             "durum": "Satılık değil",
             "fiyat": "",
             "komisyon_orani": "",
@@ -43,7 +82,7 @@
     "sanatcilar": [
         {
             "_id": 1,
-            "sanatci_ismi": "Johannex Vermeer",
+            "sanatci_ismi": "Johannes Vermeer",
             "sanatci_telefon": "--",
             "sanatci_email": "--",
             "komisyon_orani": "--" 
@@ -57,7 +96,21 @@
         },
         {
             "_id": 3,
+            "sanatci_ismi": "Claude Monet",
+            "sanatci_telefon": "--",
+            "sanatci_email": "--",
+            "komisyon_orani": "--" 
+        },
+        {
+            "_id": 4,
             "sanatci_ismi": "Alfred Sisley",
+            "sanatci_telefon": "--",
+            "sanatci_email": "--",
+            "komisyon_orani": "--" 
+        },
+        {
+            "_id": 5,
+            "sanatci_ismi": "Claire Lerner",
             "sanatci_telefon": "--",
             "sanatci_email": "--",
             "komisyon_orani": "--" 
@@ -70,9 +123,14 @@
             "renk": [173, 127, 168],
             "baslangic_tarihi": "31.12.2026",
             "bitis_tarihi": "31.12.2026"
+        },
+        {
+            "_id": 2,
+            "sergi_ismi": "Natürmort",
+            "renk": [252, 233, 79],
+            "baslangic_tarihi": "31.12.2026",
+            "bitis_tarihi": "31.12.2026"
 
         }
     ]
-
-    
 }
