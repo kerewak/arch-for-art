@@ -24,7 +24,7 @@
        <string notr="true"/>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tabArsiv">
        <attribute name="title">
@@ -121,11 +121,16 @@ margin: 0px;
                  <height>25</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>10</pointsize>
+                </font>
+               </property>
                <property name="styleSheet">
-                <string notr="true">margin:0px; padding:0px;</string>
+                <string notr="true">margin:0px; padding: 6px 0px 0px 0px;</string>
                </property>
                <property name="text">
-                <string>a</string>
+                <string>🔍</string>
                </property>
               </widget>
              </item>

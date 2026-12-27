@@ -5,12 +5,12 @@
 
 
 
-*Listelerin tasarımı yapılacak.
+*Listelerin tasarımı yapılacak. (Yapıldı)
 *Font ve yazıların tasarımı yapılacak.
 *Uygulama simgesi yapılacak.
 
 
-
+listedeki ...'yı düzelt.
 Sanatçı ve müşteri listelerini alfabetik olarak sırala.
 
 Kullanıcı adını düzelt.
