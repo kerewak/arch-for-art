@@ -20,17 +20,36 @@
    <string>MainWindow</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">QLabel#lblBaslik {
+   <string notr="true"/>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <property name="styleSheet">
+    <string notr="true">#centralwidget {background-color: #1a232a;}
+QLabel {color: white;}
+
+QLabel#lblBaslik {
+	font: 34px;
 	padding-bottom: 10px;
 }
 
 QLineEdit#txtParola {
 	lineedit-password-character: 42; 
 }
+QLineEdit{
+    padding: 5px 10px;
+	color: white;
+    background-color: #252f38
+}
 
-#btnGiris, #btnKayit, #lblDurum{margin-top: 8px;} </string>
-  </property>
-  <widget class="QWidget" name="centralwidget">
+#btnGiris, #btnKayit, #lblDurum {margin-top: 8px;}
+QPushButton {
+	background-color: #1a232a;
+    color: white;
+    padding: 10px 10px;
+}
+
+#frame {border: 0px;}</string>
+   </property>
    <layout class="QHBoxLayout" name="horizontalLayout_3">
     <item>
      <widget class="QFrame" name="frame">
@@ -39,6 +58,9 @@ QLineEdit#txtParola {
         <horstretch>0</horstretch>
         <verstretch>0</verstretch>
        </sizepolicy>
+      </property>
+      <property name="styleSheet">
+       <string notr="true"/>
       </property>
       <property name="frameShape">
        <enum>QFrame::StyledPanel</enum>
@@ -144,20 +166,20 @@ QLineEdit#txtParola {
            </property>
           </widget>
          </item>
-         <item>
-          <widget class="QLabel" name="lblDurum">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>38</height>
-            </size>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
         </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblDurum">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>38</height>
+          </size>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
        </item>
       </layout>
      </widget>

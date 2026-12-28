@@ -1,4 +1,5 @@
 import sys
+import hashlib
 from PyQt5 import uic
 from PyQt5.QtCore import QTimer
 from PyQt5.QtWidgets import (
@@ -21,18 +22,24 @@ class Giris_Ekrani(QMainWindow):
         self.kullanicilar = self.db.kullanicilari_getir()
 
 
+    def sifrele(self, parola):
+        hash_object = hashlib.sha256(parola.encode())
+        return hash_object.hexdigest()
+
     def giris(self):
         girilen_ad = self.txtKullanici.text()
-        girilen_parola = self.txtParola.text()
-        self.kullanici = self.db.kullanici_ara(girilen_ad, girilen_parola)
+        girilen_parola = self.sifrele(self.txtParola.text())
+        print(girilen_parola)
+        self.kullanici = self.db.kullanici_kontrol(girilen_ad, girilen_parola)
         if self.kullanici is None: self.giris_yap(False)
         else: self.giris_yap(True)    
 
 
     def kayit(self):
         girilen_ad = self.txtKullanici.text()
-        girilen_parola = self.txtParola.text()
-        self.kullanici = self.db.kullanici_ara(girilen_ad, girilen_parola)
+        girilen_parola = self.sifrele(self.txtParola.text())
+        print(girilen_parola)
+        self.kullanici = self.db.kullanici_ara(girilen_ad)
         if self.kullanici is None: 
             self.kullanici_olustur(girilen_ad, girilen_parola)
             self.kayit_yap(True)
@@ -43,7 +50,7 @@ class Giris_Ekrani(QMainWindow):
     def kullanici_olustur(self, kullanici_adi, parola):
         kullanici = {  
             "kullanici_adi": kullanici_adi,
-            "parola":parola
+            "parola": parola
         }
         self.db.kullanici_ekle(kullanici)
     

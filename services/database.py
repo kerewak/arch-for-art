@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from pathlib import Path 
 import json
 
+
 URI = "mongodb+srv://keremakdeniz78_db_user:2HceRvfRcr9YUc5B@cluster0.vzuvesr.mongodb.net/"
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "ornek_veriler.json"
 
@@ -46,10 +47,11 @@ class Database:
                     if belgeler:
                         self.db[i].insert_many(belgeler)
                     
-            
-
                 # Burası uygulamanın ilk kez açılması anlamına geliyor, buraya default
                 # eserleri ve sergileri ekleyebilirim.
+
+        self.kullanicilar.create_index("kullanici_adi", unique=True)
+
 
     def son_15_gun_ziyaret(self):
         baslangic = datetime.now() - timedelta(days=14)
@@ -98,8 +100,11 @@ class Database:
     def kullanici_ekle(self, kullanici):
         self.kullanicilar.insert_one(kullanici)
 
-    def kullanici_ara(self, kullanici_adi, parola):
+    def kullanici_kontrol(self, kullanici_adi, parola):
         return self.kullanicilar.find_one({"kullanici_adi":kullanici_adi, "parola":parola})
+
+    def kullanici_ara(self, kullanici_adi):
+        return self.kullanicilar.find_one({"kullanici_adi":kullanici_adi})
 
     def kullanici_id_ara(self, kullanici_id):
         return self.kullanicilar.find_one({"_id":kullanici_id})

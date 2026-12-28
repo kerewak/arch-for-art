@@ -1,4 +1,5 @@
 import sys
+import hashlib
 from datetime import datetime, timedelta
 from PyQt5 import uic, QtWidgets, QtCore, QtGui
 from PyQt5.QtCore import pyqtSignal, Qt, QDate, QTime, QDateTime
@@ -56,7 +57,7 @@ class Ekran(QMainWindow):
     BOSLUK = 10
     CUBUK_PAYI = 20
 
-    def __init__(self): #, kullanici_id
+    def __init__(self, kullanici_id): #, kullanici_id
         super().__init__()
         uic.loadUi(UI_DIR / "ekran.ui", self)
         self.liste = self.listEser
@@ -68,8 +69,7 @@ class Ekran(QMainWindow):
         self.ziyaretci = ZiyaretciOlustur()
         self.eser_odak = None
         self.listeWidth = 0
-        #kullanici_ismi = self.db.kullanici_id_ara(kullanici_id)["kullanici_adi"]
-        kullanici_ismi = "Kerem"
+        kullanici_ismi = self.db.kullanici_id_ara(kullanici_id)["kullanici_adi"]
         self.lblOturum.setText("@"+kullanici_ismi)
 
         self.ekle.veri_gonderildi.connect(self.eser_kaydet)
