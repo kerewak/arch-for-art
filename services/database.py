@@ -246,7 +246,7 @@ class Database:
         return self.eserler.find({"sergi": {"$ne": None}})
 
     def eserleri_getir(self):
-        return list(self.db.eserler.find({"durum": {"$ne": "Satildi"}}))
+        return list(self.db.eserler.find({"durum": {"$ne": "Satildi"}}).sort("sergi"))
 
     def eser_ekle(self, eser):
         self.db.eserler.insert_one(eser)

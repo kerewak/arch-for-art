@@ -718,9 +718,11 @@ class Ekran(QMainWindow):
                 fiyat    = eser["fiyat"] if eser["fiyat"] != "" else "--"
                 aciklama = eser["aciklama"] if eser["aciklama"] != "" else "--"
                 degerler = [eser["eser_ismi"], eser["tur"], eser["yil"], sergi, sanatci, eser["durum"], fiyat, aciklama]
-
+                TOOL_TIP = {0, 7}
                 for sutun, deger in enumerate(degerler):
-                    self.tablo.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    item = QTableWidgetItem(str(deger))
+                    if (sutun in TOOL_TIP): item.setToolTip(str(deger))
+                    self.tablo.setItem(satir, sutun, item)
 
                 self.tablo.item(satir, 0).setData(Qt.UserRole, eser["_id"])
             self.tablo.resizeColumnsToContents()
@@ -754,9 +756,11 @@ class Ekran(QMainWindow):
                 sanatci = self.db.sanatci_ara(eser["sanatci"])["sanatci_ismi"] if sanatci is not None else "--"
                 musteri = self.db.musteri_ara(eser["musteri"])["musteri_ismi"]
                 degerler = [eser["eser_ismi"], eser["durum"], musteri, eser["tarih"].strftime("%d.%m.%Y %H:%M"), eser["tur"], eser["yil"], sergi, sanatci, eser["fiyat"], eser["sanatci_kazanci"], eser["galeri_kazanci"], eser["aciklama"]]
-
+                TOOL_TIP = {0}
                 for sutun, deger in enumerate(degerler):
-                    self.tablo2.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    item = QTableWidgetItem(str(deger))
+                    if (sutun in TOOL_TIP): item.setToolTip(str(deger))
+                    self.tablo2.setItem(satir, sutun, item)
 
                 self.tablo2.item(satir, 0).setData(Qt.UserRole, eser["_id"])
             self.tablo2.resizeColumnsToContents()
@@ -788,9 +792,12 @@ class Ekran(QMainWindow):
             for satir, sanatci in enumerate(sanatcilar):
                 eserleri = list(self.db.sanatci_eserleri_getir(sanatci["_id"]))
                 degerler = [sanatci["sanatci_ismi"], sanatci["sanatci_telefon"], sanatci["sanatci_email"], sanatci["komisyon_orani"], eserleri]
-
+                TOOL_TIP = {4}
                 for sutun, deger in enumerate(degerler):
-                    self.tablo4.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    item = QTableWidgetItem(str(deger))
+                    if (sutun in TOOL_TIP): item.setToolTip(str(deger))
+                    self.tablo4.setItem(satir, sutun, item)
+
         
                 self.tablo4.item(satir, 0).setData(Qt.UserRole, sanatci["_id"])
             self.tablo4.resizeColumnsToContents()
@@ -811,9 +818,11 @@ class Ekran(QMainWindow):
                 rezerve_eserleri = list(self.db.musteri_rezerve_eserleri_getir(musteri["_id"]))
                 satin_eserleri   = list(self.db.musteri_satin_eserleri_getir(musteri["_id"]))
                 degerler = [musteri["musteri_ismi"], musteri["musteri_telefon"], musteri["musteri_email"], rezerve_eserleri, satin_eserleri]
-
+                TOOL_TIP = {3, 4}
                 for sutun, deger in enumerate(degerler):
-                    self.tablo5.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    item = QTableWidgetItem(str(deger))
+                    if (sutun in TOOL_TIP): item.setToolTip(str(deger))
+                    self.tablo5.setItem(satir, sutun, item)
 
                 self.tablo5.item(satir, 0).setData(Qt.UserRole, musteri["_id"])
             self.tablo5.resizeColumnsToContents()
@@ -833,8 +842,11 @@ class Ekran(QMainWindow):
             for satir, sergi in enumerate(sergiler):
                 eserleri = list(self.db.sergideki_eserleri_getir(sergi["_id"]))
                 degerler = [sergi["sergi_ismi"], sergi["renk"], sergi["baslangic_tarihi"], sergi["bitis_tarihi"], eserleri]
+                TOOL_TIP = {4}
                 for sutun, deger in enumerate(degerler):
-                    self.tablo6.setItem(satir, sutun, QTableWidgetItem(str(deger)))
+                    item = QTableWidgetItem(str(deger))
+                    if (sutun in TOOL_TIP): item.setToolTip(str(deger))
+                    self.tablo6.setItem(satir, sutun, item)
 
                 self.tablo6.item(satir, 0).setData(Qt.UserRole, sergi["_id"])
             self.tablo6.resizeColumnsToContents()
@@ -1048,7 +1060,7 @@ class EkleWidget(QWidget):
 
 
 class EserOdak(QWidget):
-    def __init__(self, eser, db, parent=None):
+    def __init__(self, eser, parent=None):
         super().__init__(parent)
         uic.loadUi(UI_DIR / "eser_odak.ui", self)
         self.setWindowFlag(Qt.Window)
