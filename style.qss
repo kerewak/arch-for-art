@@ -17,13 +17,13 @@ QTabBar::tab{
 	border-top-right-radius:5px;
     font: 12px;
 	color: white;
-	padding: 6px 50px;
+	padding: 6px 55px;
 }
 
 QTabBar::tab:selected {
     background-color: #1a232a;
     margin: -1px;
-    padding: 5px 50px 7px 50px
+    padding: 5px 55px 7px 55px
 }
 
 QFrame#frame, QListWidget#listEser, #page1, #page2, #page3, #page4, #page5, #page6{
@@ -32,6 +32,7 @@ QFrame#frame, QListWidget#listEser, #page1, #page2, #page3, #page4, #page5, #pag
 
 #btnEserEkle, #btnMusteriEkle, #btnSanatciEkle, #btnSergiEkle, #btnZiyaretciEkle, #btnSil, #btnAyarlar {
     background-color: #1a232a;
+    font: 12px;
     color: white;
     padding: 10px 10px;
 }
@@ -57,10 +58,28 @@ QTableWidget::item:selected {
 
 
 QLabel#lblOturum {
-    font: 16px;
+    font: 14px;
     color: white;
 }
 
 #frame2 {
     padding: 0px;
+}
+
+
+#txtAra {
+    background-color: white;
+    font: 12px;
+    padding: 0px 0px 0px 10px;
+    margin: 0px;
+}
+
+#cmbFiltre {
+    margin:0px;
+    color: #808080;
+    padding:0px 0px 0px 10px;
+}
+
+#cmbFiltre:hover, #cmbFiltre:item, #cmbFiltre::item:selected, #cmbFiltre::item:hover{
+    color: black;
 }

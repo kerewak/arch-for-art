@@ -472,7 +472,7 @@ class Ekran(QMainWindow):
         eser_id = item.data(Qt.UserRole)
         eser = self.db.eser_bul(eser_id)
         sergi_id = eser["sergi"]
-        self.eser_odak = EserOdak(eser, self.db)
+        self.eser_odak = EserOdak(eser)
    
 
         self.hizala(self.eser_odak)

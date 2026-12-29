@@ -67,8 +67,8 @@ class Giris_Ekrani(QMainWindow):
         if onay: 
             self.lblDurum.setText("Giriş yapılıyor...") 
             self.ekran = Ekran(self.kullanici["_id"])
-            self.hide()
             self.ekran.show()
+            self.hide()
 
         else:
             QMessageBox.warning(self, "Hata", "Giriş bilgisi hatalı.")
