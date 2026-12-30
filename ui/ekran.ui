@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Arch for Art</string>
   </property>
   <property name="styleSheet">
    <string notr="true"/>
@@ -160,7 +160,7 @@
                 </font>
                </property>
                <property name="styleSheet">
-                <string notr="true"/>
+                <string notr="true">R</string>
                </property>
                <property name="editable">
                 <bool>false</bool>

@@ -15,6 +15,8 @@ PAROLA = "12345"
 class Giris_Ekrani(QMainWindow):
     def __init__(self):
         super().__init__()
+        title = "Arch for Art"
+        self.setWindowTitle(title)
         uic.loadUi("ui/giris_ekrani.ui", self)
         self.db = Database()
         self.btnGiris.clicked.connect(self.giris)

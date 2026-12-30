@@ -59,6 +59,8 @@ class Ekran(QMainWindow):
 
     def __init__(self, kullanici_id): #, kullanici_id
         super().__init__()
+        title = "Arch for Art"
+        self.setWindowTitle(title)
         uic.loadUi(UI_DIR / "ekran.ui", self)
         self.liste = self.listEser
         self.db    = Database()
@@ -421,7 +423,7 @@ class Ekran(QMainWindow):
             "renk"       : renk,
             "baslangic_tarihi" : baslangic_tarihi,
             "bitis_tarihi" : bitis_tarihi,
-        }
+        } 
 
         if sergi_ad == "":
             QMessageBox.warning(self, "Hata", "Serginin ismini giriniz.")
@@ -429,7 +431,7 @@ class Ekran(QMainWindow):
 
         # tarih kontrolü
 
-        if id == "Yeni Sergi":
+        if id is None:
             self.db.sergi_ekle(degerler)
         else:
             self.db.sergi_guncelle(id, degerler)
@@ -1128,10 +1130,12 @@ class SergiOlustur(QWidget):
         self.cmbSergiler.setCurrentText("Yeni Sergi")
         self.btnKaydet.clicked.connect(self.kaydet)
         self.renkler = {self.btnR1:(239, 41, 41), self.btnR2:(252, 233, 79), self.btnR3:(138, 226, 52), self.btnR4:(52, 226, 226), self.btnR5:(173, 127, 168)}
+        self.dateBaslangic.setDisplayFormat("dd.MM.yyyy")
+        self.dateBitis.setDisplayFormat("dd.MM.yyyy")
         completer_yap(self.cmbSergiler)
 
     def kaydet(self):
-        self.id = self.cmbSergiler.currentText()
+        self.id = self.cmbSergiler.currentData()
         self.sergi_ad = self.txtSergiAd.text()
         for renk in self.renkler: 
             if renk.isChecked():
@@ -1144,13 +1148,6 @@ class SergiOlustur(QWidget):
         # veriler tam mı kontrolü yapılsın
         print(self.id, self.sergi_ad, self.renk, self.baslangic_tarihi, self.bitis_tarihi)
         self.veri_gonderildi.emit(self.id, self.sergi_ad, self.renk, self.baslangic_tarihi, self.bitis_tarihi)
-
-    def bosalt(self):
-        # Onay iste, onaylarsa sergisi o olan eserler o sergiden çıkarılacak ve sergide hiç eser kalmayacak.
-        pass
-
-    def satis_grafigi_olustur(self):
-        pass
 
 
 class MusteriOlustur(QWidget):

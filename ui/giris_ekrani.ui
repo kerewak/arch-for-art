@@ -17,7 +17,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Arch for Art</string>
   </property>
   <property name="styleSheet">
    <string notr="true"/>
@@ -29,6 +29,7 @@ QLabel {color: white;}
 
 QLabel#lblBaslik {
 	font: 34px;
+	font-family: &quot;Ubuntu Mono&quot;, &quot;Consolas&quot;, &quot;Menlo&quot;, &quot;Dejavu Sans Mono&quot;,  &quot;Courier New&quot;, monospace;
 	padding-bottom: 10px;
 }
 
@@ -71,6 +72,15 @@ QPushButton {
       <layout class="QVBoxLayout" name="verticalLayout">
        <item>
         <widget class="QLabel" name="lblBaslik">
+         <property name="font">
+          <font>
+           <family>Ubuntu Mono</family>
+           <pointsize>-1</pointsize>
+           <weight>50</weight>
+           <italic>false</italic>
+           <bold>false</bold>
+          </font>
+         </property>
          <property name="text">
           <string>Arch for Art</string>
          </property>

@@ -169,7 +169,7 @@ class Database:
         self.sergiler.delete_one({"_id": sergi_id})
 
     def sergi_guncelle(self, id, degerler):
-        self.sergiler.update_one({"_id":id}, {"$set":degerler})
+        self.sergiler.update_one({"_id": id}, {"$set":degerler})
 
 
     def esere_musteri_ata(self, eser_id, sergi_id):
