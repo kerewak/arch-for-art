@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 
 
-URI = "mongodb+srv://keremakdeniz78_db_user:2HceRvfRcr9YUc5B@cluster0.vzuvesr.mongodb.net/"
+URI = "mongodb://localhost:27017/"
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "ornek_veriler.json"
 
 class Database:
