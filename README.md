@@ -8,6 +8,9 @@ Satış ve rezerve işlemlerini gerçekleştirir, satış ve ziyaretçi sayısı
 ![ana_ekran](data/ana_ekran.png)
 _Arşiv Ekranı_ 
 <br>
+<br>
+<br>
+
 
 ###### 
 ## Nasıl kullanılır?
@@ -19,6 +22,9 @@ Arşiv sekmesindeki eserlere tıklanarak eserlerin düzenlenebileceği Eser Odak
 
 ![eser_odak](data/eser_odak.png)
 _Eser Odak_
+<br>
+<br>
+<br>
 
 
 Liste ekranında eserlerin, satılmış olan eserlerin, günlük ziyaretçi sayısının, sanatçıların ve müşterilerin detaylı bilgileri yer almaktadır, Listelerde filtreleme ihtiyacı, aralarındaki ilişkilerin de listelenmesiyle giderilmiştir. Örneğin sanatçının eserlerinin,  müşterinin rezerve ettiği ve satın aldığı eserlerin de listede yer alması gibi.
@@ -26,12 +32,16 @@ Liste ekranında eserlerin, satılmış olan eserlerin, günlük ziyaretçi say�
 ![liste_ekrani](data/liste_ekrani.png)
 _Liste Ekranı_
 <br>
+<br>
+<br>
 
 Grafik ekranında eser satışlarının ve günlük ziyaretçi sayılarının grafiği bulunmaktadır. İlgili işlemler sonucu grafikler güncellenmektedir.
 
 ![grafik_ekrani](data/grafik_ekrani.png)
 _Grafik Ekranı_
-
+<br>
+<br>
+<br>
 
 ## Nasıl Kurulur?
 
