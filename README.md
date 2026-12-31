@@ -16,11 +16,6 @@ _Ana Ekran_
 Alt kısımdaki butonlardan eser  sergi, sanatçı, müşteri, günlük ziyaretçi oluşturulabilir ve güncellenebilir ayrıca ayarlar penceresine erişilebilir.
 _Eser Ekle, Sergi Ekle, Sanatçı Ekle, Müşteri Ekle, Ziyaretçi Ekle_
 
-
-![sergi_formu](data/sergi_formu.png)
-_Sergi formu_
-
-
 Arşiv sekmesindeki eserlere tıklanarak eserlerin düzenlenebileceği Eser Odak penceresi açılır.
 
 ![eser_odak](data/eser_odak.png)
@@ -39,3 +34,13 @@ Grafik ekranında eser satışlarının ve günlük ziyaretçi sayılarının gr
 
 ![grafik_ekrani](data/grafik_ekrani.png)
 _Grafik Ekranı_
+
+
+## Nasıl Kurulur?
+
+```bash
+# Kullanım için Python3 bilgisayarınızda yüklü olmalıdır.
+pip install -r requirements.txt
+# Çalıştırmak için:
+python3 main.py
+```
