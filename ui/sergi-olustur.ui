@@ -32,7 +32,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Sergi</string>
   </property>
   <property name="styleSheet">
    <string notr="true">QWidget{
@@ -103,7 +103,7 @@ QRadioButton::indicator:checked {
           <enum>QComboBox::NoInsert</enum>
          </property>
          <property name="placeholderText">
-          <string>Sergiler</string>
+          <string/>
          </property>
         </widget>
        </item>
