@@ -62,6 +62,8 @@ QLabel#lblOturum {
     color: white;
 }
 
+#frame_2, #frame_grafik {border: 0px;}
+
 #frame2 {
     padding: 0px;
 }

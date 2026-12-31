@@ -20,3 +20,17 @@ Arşiv sekmesindeki eserlere tıklanarak eserlerin düzenlenebileceği Eser Odak
 
 ![eser_odak](images/eser_odak.png)
 _Eser Odak_
+
+
+
+Liste ekranında eserlerin, satılmış olan eserlerin, günlük ziyaretçi sayısının, sanatçıların ve müşterilerin detaylı bilgileri yer almaktadır, Listelerde filtreleme ihtiyacı, aralarındaki ilişkilerin de listelenmesiyle giderilmiştir. Örneğin sanatçının eserlerinin,  müşterinin rezerve ettiği ve satın aldığı eserlerin de listede yer alması gibi.
+
+![liste_ekrani](images/liste_ekrani.png)
+_Liste Ekranı_
+
+
+
+Grafik ekranında eser satışlarının ve günlük ziyaretçi sayılarının grafiği bulunmaktadır. İlgili işlemler sonucu grafikler güncellenmektedir.
+
+![grafik_ekrani](images/grafik_ekrani.png)
+_Grafik Ekranı_

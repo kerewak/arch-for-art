@@ -660,12 +660,13 @@ class Ekran(QMainWindow):
             current_time = datetime.now()
             self.db.eser_sat(data)     
             eser_fiyati = int(eser["fiyat"])
-            komisyon = int(eser["komisyon_orani"])
-            if eser.get("komisyon") is not None:
-                sanatci_kazanci = eser_fiyati * komisyon / 100
+            if eser["komisyon_orani"] != "" :
+                eser_komisyon = int(eser["komisyon_orani"])
+                sanatci_kazanci = eser_fiyati * eser_komisyon / 100
             elif eser.get("sanatci") is not None:
                 sanatci = self.db.sanatci_ara(eser["sanatci"])
-                sanatci_kazanci = eser_fiyati * komisyon / 100
+                sanatci_komisyon = int(sanatci["komisyon_orani"])
+                sanatci_kazanci = eser_fiyati * sanatci_komisyon / 100
             else:
                 sanatci_kazanci = "--"
 
@@ -686,15 +687,15 @@ class Ekran(QMainWindow):
 
             }
             self.db.satilan_eser_ekle(satis_belgesi)
-            self.satis_grafik_yukle()
+            self.satis_grafik_guncelle()
             self.resmi_klasorden_sil(data)
             self.db.eser_sil(data)
             self.eser_odak.hide()
 
-        self.eserleri_yukle()
-        self.listeyi_olustur(self.db.eserleri_getir())
-        self.satilan_eserleri_yukle()
-        self.musterileri_listeye_yukle()
+            self.eserleri_yukle()
+            self.listeyi_olustur(self.db.eserleri_getir())
+            self.satilan_eserleri_yukle()
+            self.musterileri_listeye_yukle()
   
 
     def hizala(self, front):
