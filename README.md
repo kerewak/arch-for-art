@@ -5,10 +5,9 @@ Görsel Programlama dersim için yapmış olduğum dönem projesi. Python dilind
 Uygulama sanat galerilerindeki eser verilerini ve eser-sergi-sanatçı-müşteri ilişkilerini kaydetmeyi sağlar.
 Satış ve rezerve işlemlerini gerçekleştirir, satış ve ziyaretçi sayısının grafiğini oluşturur. 
 
-
 ![ana_ekran](data/ana_ekran.png)
-_Ana Ekran_
-
+_Arşiv Ekranı_ 
+<br>
 
 ###### 
 ## Nasıl kullanılır?
@@ -22,13 +21,11 @@ Arşiv sekmesindeki eserlere tıklanarak eserlerin düzenlenebileceği Eser Odak
 _Eser Odak_
 
 
-
 Liste ekranında eserlerin, satılmış olan eserlerin, günlük ziyaretçi sayısının, sanatçıların ve müşterilerin detaylı bilgileri yer almaktadır, Listelerde filtreleme ihtiyacı, aralarındaki ilişkilerin de listelenmesiyle giderilmiştir. Örneğin sanatçının eserlerinin,  müşterinin rezerve ettiği ve satın aldığı eserlerin de listede yer alması gibi.
 
 ![liste_ekrani](data/liste_ekrani.png)
 _Liste Ekranı_
-
-
+<br>
 
 Grafik ekranında eser satışlarının ve günlük ziyaretçi sayılarının grafiği bulunmaktadır. İlgili işlemler sonucu grafikler güncellenmektedir.
 
